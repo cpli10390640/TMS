@@ -698,7 +698,8 @@ function viewDash(){
 
   // Area chart: monthly done counts
   const curY=new Date().getFullYear();
-  const thisY=Array.from({length:12},(_,m)=>done.filter(c=>{const t=new Date(c.doneAt);return t.getFullYear()===curY&&t.getMonth()===m}).length);
+  const doneTab=done.filter(c=>c.type===activeTab);
+  const thisY=Array.from({length:12},(_,m)=>doneTab.filter(c=>{const t=new Date(c.doneAt);return t.getFullYear()===curY&&t.getMonth()===m}).length);
   const months=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
   const W=500,Hh=185,pl=35,pr=12,pt=12,pb=30;
   const maxV=Math.max(5,...thisY);
@@ -725,22 +726,23 @@ function viewDash(){
 
   // Top 10 lowest avg
   const scoreClass=v=>v>=4.5?'s-hi':v>=3.5?'s-mid':'s-lo';
-  const top10=scored.map(c=>({c,avg:assessAvg(c.assessment.scores)})).sort((a,b)=>a.avg-b.avg).slice(0,10);
+  const top10=scored.filter(c=>c.type===activeTab).map(c=>({c,avg:assessAvg(c.assessment.scores)})).sort((a,b)=>a.avg-b.avg).slice(0,10);
   const top10Html=top10.length?top10.map(({c,avg})=>`<tr class="click" data-card="${esc(c.id)}" tabindex="0"><td>${esc(c.type)}</td><td>${esc(c.title)}</td><td><span class="score-pill ${scoreClass(avg)}">${avg.toFixed(2)}</span></td><td class="td-suggest">${esc(c.assessment.suggest||'-')}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">ยังไม่มีข้อมูลประเมิน</td></tr>';
 
   // On-time donut
   const timings=['เร็วกว่ากำหนด','ตามกำหนด','ช้ากว่ากำหนด'];
   const tColors=['#1A7AC4','#00B5A5','#E8417A'];
-  const timCounts=timings.map((t,i)=>({t,n:done.filter(c=>c.assessment.timing===t).length,c:tColors[i]}));
+  const timCounts=timings.map((t,i)=>({t,n:doneTab.filter(c=>c.assessment.timing===t).length,c:tColors[i]}));
   const totTim=timCounts.reduce((s,x)=>s+x.n,0)||1;
   let tc2=0;
   const tGrad=timCounts.map(x=>{const pct=x.n/totTim*100;const s=`${x.c} ${tc2.toFixed(2)}% ${(tc2+pct).toFixed(2)}%`;tc2+=pct;return s;}).join(',');
-  const onTimeDonut=`<div class="donut-wrap"><div class="donut-ring" style="background:conic-gradient(from 270deg,${tGrad||'var(--line) 0% 100%'})"><div class="donut-hole"><span class="dh-num">${done.length}</span><span class="dh-label">งาน Done</span></div></div><div class="donut-legend">${timCounts.map(x=>`<div class="leg"><span class="leg-dot" style="background:${x.c}"></span><span class="leg-name">${esc(x.t)}</span><span class="leg-pct">${(x.n/totTim*100).toFixed(1)}%</span></div>`).join('')}</div><div style="margin-top:10px;width:100%;background:var(--surface-2);border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.7">${timCounts.map(x=>`<div><span style="font-weight:700;color:var(--fg)">${x.n}</span> <span style="color:var(--muted)">— ${esc(x.t)}</span></div>`).join('')}</div></div>`;
+  const onTimeDonut=`<div class="donut-wrap"><div class="donut-ring" style="background:conic-gradient(from 270deg,${tGrad||'var(--line) 0% 100%'})"><div class="donut-hole"><span class="dh-num">${doneTab.length}</span><span class="dh-label">งาน Done</span></div></div><div class="donut-legend">${timCounts.map(x=>`<div class="leg"><span class="leg-dot" style="background:${x.c}"></span><span class="leg-name">${esc(x.t)}</span><span class="leg-pct">${(x.n/totTim*100).toFixed(1)}%</span></div>`).join('')}</div><div style="margin-top:10px;width:100%;background:var(--surface-2);border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.7">${timCounts.map(x=>`<div><span style="font-weight:700;color:var(--fg)">${x.n}</span> <span style="color:var(--muted)">— ${esc(x.t)}</span></div>`).join('')}</div></div>`;
 
   // Detail table: per criterion rows, filtered by dk/dn/de
   const dk=(f.dk||'').toLowerCase();const dn=(f.dn||'').toLowerCase();const de=(f.de||'').toLowerCase();
   const detailRows=[];
   scored.forEach(c=>{
+    if(c.type!==activeTab)return;
     if(dk&&!c.id.toLowerCase().includes(dk))return;
     if(dn&&!c.title.toLowerCase().includes(dn))return;
     if(de&&!(c.reporterEmail||'').toLowerCase().includes(de))return;
