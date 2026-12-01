@@ -1029,7 +1029,7 @@ function openUser(u){
 function bindView(){
   const m=$('#main');
   m.querySelectorAll('[data-fset]').forEach(fs=>{const key={bf:'f',af:'acf',df:'dashf',uf:'uf'}[fs.dataset.fset];
-    fs.querySelectorAll('[data-f]').forEach(el=>{el.addEventListener(el.tagName==='INPUT'?'input':'change',()=>{ui[key][el.dataset.f]=el.value;const id=el.id,pos=el.selectionStart;render();const n=document.getElementById(id);if(n){n.focus();if(n.setSelectionRange&&pos!=null)try{n.setSelectionRange(pos,pos)}catch(e){}}})})});
+    fs.querySelectorAll('[data-f]').forEach(el=>{el.addEventListener(el.tagName==='INPUT'?'input':'change',()=>{ui[key][el.dataset.f]=el.value;const id=el.id,pos=el.selectionStart;render();const n=document.getElementById(id);if(n){n.focus({preventScroll:true});if(n.setSelectionRange&&pos!=null)try{n.setSelectionRange(pos,pos)}catch(e){}}})})});
   // ---- Multi-select Tag Chips ----
   const fkMapMs={bf:'f',af:'acf',df:'dashf'};
   m.querySelectorAll('[data-ms-trigger]').forEach(trigger=>{
