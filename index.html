@@ -582,7 +582,7 @@ function renderNav(){
   $('#meRow').innerHTML=`${av(u.name,'lg')}<div><b>${esc(u.name)}</b><small>${esc(roleLabel(u))}</small></div>`;
   $('#persona').innerHTML=S.users.filter(x=>x.active).map(x=>`<option value="${esc(x.name)}" ${x.name===S.me?'selected':''}>${esc(x.name)} — ${esc(roleLabel(x))}</option>`).join('');
 }
-function render(){renderNav();const v={board:viewBoard,notis:viewNotis,dash:viewDash,all:viewAll,users:viewUsers,audit:viewAudit}[ui.view]||viewBoard;const _bs=$('#main .board-scroll');const _sv=_bs?_bs.scrollLeft:0;const _sy=window.scrollY;$('#main').innerHTML=v();bindView();if(_sv){const _nb=$('#main .board-scroll');if(_nb)_nb.scrollLeft=_sv;}if(_sy)window.scrollTo(0,_sy);}
+function render(){renderNav();const v={board:viewBoard,notis:viewNotis,dash:viewDash,all:viewAll,users:viewUsers,audit:viewAudit}[ui.view]||viewBoard;const _bs=$('#main .board-scroll');const _sv=_bs?_bs.scrollLeft:0;const _sy=window.scrollY;$('#main').innerHTML=v();bindView();if(_sv){const _nb=$('#main .board-scroll');if(_nb)_nb.scrollLeft=_sv;}if(_sy)requestAnimationFrame(()=>window.scrollTo(0,_sy));}
 
 function dlRange(f){
   const t=new Date();t.setHours(0,0,0,0);
@@ -1029,7 +1029,7 @@ function openUser(u){
 function bindView(){
   const m=$('#main');
   m.querySelectorAll('[data-fset]').forEach(fs=>{const key={bf:'f',af:'acf',df:'dashf',uf:'uf'}[fs.dataset.fset];
-    fs.querySelectorAll('[data-f]').forEach(el=>{el.addEventListener(el.tagName==='INPUT'?'input':'change',()=>{ui[key][el.dataset.f]=el.value;const id=el.id,pos=el.selectionStart;render();const n=document.getElementById(id);if(n){n.focus({preventScroll:true});if(n.setSelectionRange&&pos!=null)try{n.setSelectionRange(pos,pos)}catch(e){}}})})});
+    fs.querySelectorAll('[data-f]').forEach(el=>{el.addEventListener(el.tagName==='INPUT'?'input':'change',()=>{ui[key][el.dataset.f]=el.value;const fset=fs.dataset.fset,df=el.dataset.f,pos=el.selectionStart;render();const n=document.querySelector('[data-fset="'+fset+'"] [data-f="'+df+'"]');if(n){n.focus();if(n.setSelectionRange&&pos!=null)try{n.setSelectionRange(pos,pos)}catch(e){}}})})});
   // ---- Multi-select Tag Chips ----
   const fkMapMs={bf:'f',af:'acf',df:'dashf'};
   m.querySelectorAll('[data-ms-trigger]').forEach(trigger=>{
