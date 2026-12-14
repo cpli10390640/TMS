@@ -811,7 +811,7 @@ function viewDash(){
       <label class="s-field">ชื่องาน<div class="s-wrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input data-f="dn" value="${esc(f.dn||'')}" placeholder="ค้นหาชื่องาน"></div></label>
       <label class="s-field">Email<div class="s-wrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input data-f="de" value="${esc(f.de||'')}" placeholder="ค้นหา Email"></div></label>
     </div>
-    <div class="panel tbl-wrap"><h3>ข้อมูลแบบประเมิน</h3><table><thead><tr><th>Card ID</th><th>ประเภทของงาน</th><th>ภาษา</th><th>ชื่องาน</th><th>หัวข้อการประเมิน</th><th>คะแนน</th><th>เหตุผลที่ได้คะแนน (≤ 3)</th><th>ความตรงต่อเวลา</th><th>ข้อเสนอแนะ</th><th>วันที่</th><th>ชื่อ Evaluator</th></tr></thead><tbody>${detailRows.join('')||'<tr><td colspan="11" class="empty">ยังไม่มีข้อมูลประเมินที่ตรงกับเงื่อนไข</td></tr>'}</tbody></table></div>`;
+    <div class="panel tbl-wrap"><h3>ข้อมูลแบบประเมิน</h3><table><thead><tr><th>Card ID</th><th>ประเภทของงาน</th><th>ภาษา</th><th>ชื่องาน</th><th>หัวข้อการประเมิน</th><th>คะแนน</th><th>เหตุผลที่ได้คะแนน (≤ 3)</th><th>ความตรงต่อเวลา</th><th>ข้อเสนอแนะ</th><th>วันที่</th><th>Evaluator Name</th></tr></thead><tbody>${detailRows.join('')||'<tr><td colspan="11" class="empty">ยังไม่มีข้อมูลประเมินที่ตรงกับเงื่อนไข</td></tr>'}</tbody></table></div>`;
 }
 
 function viewUsers(){
