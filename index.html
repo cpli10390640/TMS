@@ -425,7 +425,7 @@ const DAY=86400000;
 const $=s=>document.querySelector(s);
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmtD(iso){if(!iso)return '-';return new Date(iso).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})}
-function fmtDT(iso){if(!iso)return '-';return new Date(iso).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'})}
+function fmtDT(iso){if(!iso)return '-';const d=new Date(iso);const datePart=d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});const timePart=d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});return datePart+' เวลา '+timePart;}
 function ago(iso){const s=(Date.now()-new Date(iso))/1000;if(s<60)return 'เมื่อกี้';if(s<3600)return Math.floor(s/60)+' นาทีที่แล้ว';if(s<86400)return Math.floor(s/3600)+' ชม. ที่แล้ว';if(s<86400*7)return Math.floor(s/86400)+' วันที่แล้ว';if(s<86400*30)return Math.floor(s/86400/7)+' สัปดาห์ที่แล้ว';return Math.floor(s/86400/30)+' เดือนที่แล้ว'}
 function nowISO(){return new Date().toISOString()}
 function iso(y,m,dd,h){return new Date(y,m-1,dd,h||10,0).toISOString()}
@@ -874,7 +874,7 @@ const dur=c.deadlineDays?(c.deadlineDays+' วัน')+(isOverdue?'<span style="
       <dt>Reporter</dt><dd>${esc(c.reporter)} (${esc(c.section)})</dd><dt>Reporter Email</dt><dd>${esc(c.reporterEmail||"-")}</dd><dt>Priority</dt><dd>${c.priority==='Urgent'?'<span class="urgent">URGENT</span>':'Normal'}</dd></dl></div>
     <div class="sect"><h4>Detail</h4><dl class="kv">
       <dt>Card ID</dt><dd class="mono">${esc(c.id)}</dd><dt>Created At</dt><dd>${fmtDT(c.createdAt)}</dd><dt>Ready At</dt><dd>${fmtDT(c.readyAt)}</dd>
-      <dt>Updated At</dt><dd>${fmtDT(c.updatedAt)}</dd><dt>Deadline</dt><dd>${fmtD(c.deadline)}</dd><dt>Duration</dt><dd>${dur}</dd>
+      <dt>Updated At</dt><dd>${fmtDT(c.updatedAt)}</dd><dt>Deadline</dt><dd>${fmtDT(c.deadline)}</dd><dt>Duration</dt><dd>${dur}</dd>
       <dt>Revision Round</dt><dd>${c.revision||0}</dd>${c.doneAt?`<dt>Done Date</dt><dd>${fmtDT(c.doneAt)}</dd>`:''}<dt>SharePoint Link</dt><dd>${link?`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(link)}</a>`:'-'}</dd>
       <dt>Evaluator</dt><dd>${esc(c.evaluator)}</dd><dt>Evaluator Email</dt><dd>${esc((userBy(c.evaluator)||{}).email||"-")}</dd><dt>Note</dt><dd>${esc(c.note||'-')}</dd></dl></div>
     <div class="sect"><h4>Comment</h4>${c.comments.map(x=>`<div class="comment"><b>${esc(x.user)}</b><span class="when">${ago(x.date)}</span><p>${renderComment(x.text)}</p></div>`).join('')||'<p class="hint">ยังไม่มีคอมเมนต์</p>'}
