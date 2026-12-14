@@ -419,7 +419,7 @@ function updateAssessSum(){
   document.getElementById('assessBars').innerHTML=crits.map(c=>`<div class="sc-br"><span>${esc(c.l)}</span><div class="sc-track"><div class="sc-fill" style="width:${scores[c.k]?(scores[c.k]/5*100).toFixed(0):0}%"></div></div><span style="color:var(--${scores[c.k]?'primary':'faint'})">${scores[c.k]||'—'}</span></div>`).join('');
 }
 const AV_COLORS=['#1A7AC4','#E8417A','#00B5A5','#F5A623','#7A55A8','#29A8E0','#2E8A55','#B8650A'];
-const STORE_KEY='tms-prototype-v2';
+const STORE_KEY='tms-prototype-v3';
 const DAY=86400000;
 
 const $=s=>document.querySelector(s);
