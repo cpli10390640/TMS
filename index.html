@@ -855,7 +855,7 @@ const dur=c.deadlineDays?c.deadlineDays+' วัน':'-';
     <div class="sect"><h4>Detail</h4><dl class="kv">
       <dt>Card ID</dt><dd class="mono">${esc(c.id)}</dd><dt>Created At</dt><dd>${fmtDT(c.createdAt)}</dd><dt>Ready At</dt><dd>${fmtDT(c.readyAt)}</dd>
       <dt>Updated At</dt><dd>${fmtDT(c.updatedAt)}</dd><dt>Deadline</dt><dd>${fmtD(c.deadline)}</dd><dt>Duration</dt><dd>${dur}</dd>
-      <dt>Revision Round</dt><dd>${c.revision||0}</dd><dt>SharePoint Link</dt><dd>${link?`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(link)}</a>`:'-'}</dd>
+      <dt>Revision Round</dt><dd>${c.revision||0}</dd>${c.doneAt?`<dt>Done Date</dt><dd>${fmtDT(c.doneAt)}</dd>`:''}<dt>SharePoint Link</dt><dd>${link?`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(link)}</a>`:'-'}</dd>
       <dt>Evaluator</dt><dd>${esc(c.evaluator)}</dd><dt>Evaluator Email</dt><dd>${esc((userBy(c.evaluator)||{}).email||"-")}</dd><dt>Note</dt><dd>${esc(c.note||'-')}</dd></dl></div>
     <div class="sect"><h4>Comment</h4>${c.comments.map(x=>`<div class="comment"><b>${esc(x.user)}</b><span class="when">${ago(x.date)}</span><p>${renderComment(x.text)}</p></div>`).join('')||'<p class="hint">ยังไม่มีคอมเมนต์</p>'}
       <div class="cbox"><div class="mw"><textarea id="cmt" rows="2" maxlength="1000" style="width:100%" placeholder="พิมพ์ Comment หรือ @ชื่อ เพื่อ mention"></textarea><div class="men-dd" id="cmtDd"><div class="men-hd">mention ผู้ใช้</div><div id="cmtDdList"></div></div></div><button class="btn primary" type="button" data-act="comment">ส่ง</button></div>
