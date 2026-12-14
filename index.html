@@ -842,7 +842,7 @@ function cardHtml(c){
     if(canEdit(u,c)&&c.status!=='Cancel')acts.push('<button class="btn sm" type="button" data-act="edit">แก้ไขการ์ด</button>');
     if(c.status!=='Cancel'&&c.lane!=='done'&&(isAdmin(u)||(u.role==='Reporter'&&c.reporter===u.name)||(u.role==='Translator'&&cardFitsLang(c,u.lang))))acts.push('<button class="btn sm danger" type="button" data-act="cancel">Cancel การ์ด</button>');
     if(isAdmin(u))acts.push('<button class="btn sm danger" type="button" data-act="delete">ลบการ์ด</button>');
-    const dur=c.readyAt&&c.deadline?Math.max(0,Math.round((new Date(c.deadline)-new Date(c.readyAt))/DAY))+' วัน':'-';
+const dur=c.deadlineDays?c.deadlineDays+' วัน':'-';
     const link=safeUrl(c.link);
     body=`${acts.length?`<div class="actions">${acts.join('')}</div>`:''}<div id="inline"></div>
     <div class="sect"><h4>Status & Assignment</h4><dl class="kv">
