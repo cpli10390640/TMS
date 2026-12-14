@@ -580,7 +580,7 @@ function toAssessment(c){c.lane='assessment';c.status='Assessment';c.assessLink=
 function submitAssessment(c,a){c.assessment=Object.assign(a,{by:S.me,date:nowISO()});c.lane='done';c.status='Done';c.doneAt=nowISO();hist(c,'Submit แบบประเมิน → Done');log('Submit แบบประเมิน',c.id);notify([...team(c),c.reporter],'งานเสร็จสมบูรณ์',c.id);save();toast('ส่งแบบประเมินแล้ว การ์ดย้ายไป Done อัตโนมัติ')}
 function cancelCard(c,reason){c.status='Cancel';c.cancelReason=reason;c.cancelAt=nowISO();c.cancelBy=S.me;hist(c,'Cancel: '+reason);log('Cancel',c.id);notify([...team(c),c.reporter],'การ์ดถูก Cancel — '+reason,c.id);save();toast(`Cancel ${c.id} แล้ว ค้นหาได้ใน All Cards`)}
 function deleteCard(c){S.cards=S.cards.filter(x=>x.id!==c.id);log('ลบการ์ด',c.id);save();toast(`ลบ ${c.id} ออกจากระบบแล้ว`)}
-function addComment(c,text){c.comments.push({user:S.me,text,date:nowISO()});c.updatedAt=nowISO();const mentioned=S.users.filter(u=>text.includes('@'+u.name)).map(u=>u.name);notify(mentioned,`${S.me} กล่าวถึงคุณ : ${text}`,c.id);notify([...team(c),c.reporter].filter(n=>!mentioned.includes(n)),`${S.me} คอมเมนต์ : ${text}`,c.id);log('Comment',c.id);save()}
+function addComment(c,text){c.comments.push({user:S.me,text,date:nowISO()});const mentioned=S.users.filter(u=>text.includes('@'+u.name)).map(u=>u.name);notify(mentioned,`${S.me} กล่าวถึงคุณ : ${text}`,c.id);notify([...team(c),c.reporter].filter(n=>!mentioned.includes(n)),`${S.me} คอมเมนต์ : ${text}`,c.id);log('Comment',c.id);save()}
 
 const NAV=[
   {g:'MAIN',items:[{v:'board',ic:'▦',t:'Board'},{v:'notis',ic:'◔',t:'Notifications'}]},
