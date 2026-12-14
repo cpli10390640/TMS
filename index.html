@@ -982,8 +982,7 @@ function onTypeChangeDl(typeVal){
       const tm=(fDlTime||{}).value||'17:00';
       if(!n||n<1){el.textContent='';return}
       const dl=addWorkdays(new Date(),n,tm);
-      el.textContent='Deadline: '+dl.toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'long',year:'numeric'})+' '+tm+'น.';
-    };
+el.textContent='Deadline: '+dl.toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'long',year:'numeric'})+' | เวลา '+tm+'น.';    };
     if(fDlDays)fDlDays.oninput=calcDoc;
     if(fDlTime)fDlTime.oninput=calcDoc;
     calcDoc();
@@ -1027,7 +1026,7 @@ function openForm(c){
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <input type="number" id="fDlDays" min="1" max="100" placeholder="จำนวนวัน" style="width:100px">
         <span style="color:var(--muted)">วัน | เวลา</span>
-        <input type="time" id="fDlTime" | value="17:00" style="width:95px">
+        <input type="time" id="fDlTime"  value="17:00" style="width:95px">
       </div>
       <div id="docDeadlineDisplay" style="font-size:13px;color:var(--muted);margin-top:4px"></div>
       <small style="color:var(--amber);display:block;margin-top:4px">⚠️ ไม่นับวันหยุดเสาร์-อาทิตย์ และวันหยุดนักขัตฤกษ์</small>
