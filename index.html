@@ -394,7 +394,7 @@ function assessAvg(scores){const vals=Object.values(scores||{}).filter(v=>v>0);r
 function critTableHtml(type){
   const crits=assessCrit(type);
   return `<table class="criteria-tbl"><thead><tr><th class="cn">เกณฑ์</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
-  ${crits.map(c=>`<tr><td class="cn">${esc(c.l)}</td>${[1,2,3,4,5].map(n=>`<td><div class="crit-r"><label><input type="radio" name="crit_${c.k}" value="${n}" onchange="updateAssessSum()"> ${n}</label></div></td>`).join('')}</tr>`).join('')}
+  ${crits.map(c=>`<tr><td class="cn">${esc(c.l)}</td>${[1,2,3,4,5].map(n=>`<td><div class="crit-r"><label><input type="radio" name="crit_${c.k}" value="${n}" onchange="updateAssessSum()"> ${n}</label></div></td>`).join('')}</tr><tr class="reason-row" id="reason-row-${c.k}" style="display:none"><td colspan="6" style="padding:4px 8px 10px"><label style="font-size:12px;color:var(--neg);font-weight:600">เหตุผล (บังคับ) <span class="req">*</span></label><textarea id="reason_${c.k}" name="reason_${c.k}" rows="2" placeholder="กรุณาระบุเหตุผลที่คะแนนต่ำ..." style="width:100%;margin-top:4px;padding:6px 8px;border:1px solid var(--neg);border-radius:6px;background:var(--surface);color:var(--fg);font-size:13px;resize:vertical;box-sizing:border-box"></textarea></td></tr>`).join('')}
   </tbody></table>
   <div id="assessSum" style="display:none" class="score-sum"><div><div class="big" id="assessAvgN">—</div><div class="lbl">เฉลี่ย / 5</div></div><div class="score-bars" id="assessBars"></div></div>`;
 }
@@ -404,6 +404,12 @@ function updateAssessSum(){
   const crits=assessCrit(type);
   const scores={};
   crits.forEach(c=>{const r=f.querySelector(`input[name=crit_${c.k}]:checked`);if(r)scores[c.k]=+r.value});
+  // show/hide reason rows for scores ≤ 3
+  crits.forEach(c=>{
+    const row=document.getElementById(`reason-row-${c.k}`);
+    if(!row)return;
+    if(scores[c.k]&&scores[c.k]<=3){row.style.display='';} else {row.style.display='none';const ta=document.getElementById(`reason_${c.k}`);if(ta)ta.value='';}
+  });
   const vals=Object.values(scores);
   const sumEl=document.getElementById('assessSum');
   if(!sumEl||vals.length===0){if(sumEl)sumEl.style.display='none';return}
@@ -490,8 +496,19 @@ function seed(){
 
 let S;
 function load(){try{const raw=localStorage.getItem(STORE_KEY);if(raw){S=JSON.parse(raw);if(S&&S.cards&&S.users)return}}catch(e){}S=seed()}
-function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}catch(e){}}
-load();
+function checkAssessOverdue(){
+  if(!S||!S.cards)return;
+  S.cards.forEach(c=>{
+    if(c.lane!=='assessment'||c.assessNotified3d||!c.assessAt)return;
+    const elapsed=(Date.now()-new Date(c.assessAt))/86400000;
+    if(Math.floor(elapsed)>=3){
+      c.assessNotified3d=true;
+      notify([c.evaluator],'ครบ 3 วันแล้ว — ยังไม่ได้ทำประเมิน',c.id);
+    }
+  });
+}
+function save(){checkAssessOverdue();try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}catch(e){}}
+load();checkAssessOverdue();
 const ui={view:'board',f:{},notiTab:'all',acf:{},uf:{},dashf:{},msOpen:null,dashTab:''};
 try{const v=localStorage.getItem(STORE_KEY+'-view');if(v)ui.view=v}catch(e){}
 
@@ -559,7 +576,7 @@ function moveCard(c,to){
   hist(c,label);log(label,c.id);save();toast(`ย้าย ${c.id} ไป ${LANE_NAME[to]} แล้ว (Status: ${c.status})`);return true;
 }
 function toReady(c){c.status='Ready';c.readyAt=nowISO();hist(c,'TBC → Ready');log('TBC → Ready',c.id);notify(team(c),'ไฟล์ final แล้ว! สามารถเริ่มแปลได้',c.id);save();toast('เปลี่ยนเป็น Ready แล้ว และแจ้งเตือนผู้รับงานแล้ว')}
-function toAssessment(c){c.lane='assessment';c.status='Assessment';c.assessLink='FORM-'+c.id.slice(4);hist(c,'Review → Assessment');log('Review → Assessment',c.id);notify([c.evaluator],'พร้อมประเมิน — ลิงก์ประเมินถูกส่งให้คุณแล้ว',c.id);save();toast('ส่งเข้า Assessment แล้ว ระบบสร้างลิงก์ประเมินให้ Evaluator')}
+function toAssessment(c){c.lane='assessment';c.status='Assessment';c.assessLink='FORM-'+c.id.slice(4);c.assessAt=nowISO();c.assessNotified3d=false;hist(c,'Review → Assessment');log('Review → Assessment',c.id);notify([c.evaluator],'พร้อมประเมิน — ลิงก์ประเมินถูกส่งให้คุณแล้ว',c.id);save();toast('ส่งเข้า Assessment แล้ว ระบบสร้างลิงก์ประเมินให้ Evaluator')}
 function submitAssessment(c,a){c.assessment=Object.assign(a,{by:S.me,date:nowISO()});c.lane='done';c.status='Done';c.doneAt=nowISO();hist(c,'Submit แบบประเมิน → Done');log('Submit แบบประเมิน',c.id);notify([...team(c),c.reporter],'งานเสร็จสมบูรณ์',c.id);save();toast('ส่งแบบประเมินแล้ว การ์ดย้ายไป Done อัตโนมัติ')}
 function cancelCard(c,reason){c.status='Cancel';c.cancelReason=reason;c.cancelAt=nowISO();c.cancelBy=S.me;hist(c,'Cancel: '+reason);log('Cancel',c.id);notify([...team(c),c.reporter],'การ์ดถูก Cancel — '+reason,c.id);save();toast(`Cancel ${c.id} แล้ว ค้นหาได้ใน All Cards`)}
 function deleteCard(c){S.cards=S.cards.filter(x=>x.id!==c.id);log('ลบการ์ด',c.id);save();toast(`ลบ ${c.id} ออกจากระบบแล้ว`)}
@@ -800,7 +817,18 @@ function closeModal(){$('#modalRoot').innerHTML='';render()}
 function head(sub,title){return `<div class="m-head"><div><small class="mono">${esc(sub)}</small><h2>${esc(title)}</h2></div><button class="m-x" type="button" data-close aria-label="ปิด">×</button></div>`}
 
 let cardTab='info';
-function openCard(id,tab){const c=cardBy(id);if(!c)return;cardTab=tab||'info';openModal(cardHtml(c));bindCard(c)}
+function showEvalPopup(c){
+  const msg=c.lane==='review'
+    ?'ถ้า Review แล้ว กรุณาทำประเมิน หรือ หากต้องการแก้ไขงาน ให้ลากไปที่เลน Correction'
+    :'กรุณาทำประเมินในการ์ดนี้ให้เสร็จสิ้น';
+  openModal(head(c.id,'แจ้งเตือน')+`<div class="m-body" style="padding:20px 24px 24px"><p style="margin:0 0 20px;font-size:16px;line-height:1.6">${esc(msg)}</p><div class="m-foot" style="padding:0;border:none"><button class="btn primary" type="button" onclick="openCard('${esc(c.id)}','info',true)">ดูรายละเอียดการ์ด</button></div></div>`,true);
+}
+function openCard(id,tab,skipPopup){
+  const c=cardBy(id);if(!c)return;
+  const u=me();
+  if(!skipPopup&&isEval(u,c)&&(c.lane==='review'||c.lane==='assessment')){showEvalPopup(c);return}
+  cardTab=tab||'info';openModal(cardHtml(c));bindCard(c)
+}
 function renderComment(t){let s=esc(t);S.users.forEach(u=>{const m='@'+esc(u.name);s=s.split(m).join(`<span class="mention">${m}</span>`)});return s}
 function cardHtml(c){
   const u=me();const tabs=[['info','Status & Assignment info'],['assess','Assessment Link'],['hist','Status History']];
@@ -870,8 +898,11 @@ function bindCard(c){
     const scoreObj={};crits.forEach(cr=>{const r=af.querySelector(`input[name=crit_${cr.k}]:checked`);if(r)scoreObj[cr.k]=+r.value});
     const allFilled=crits.every(cr=>scoreObj[cr.k]>0);
     const tm=af.querySelector('input[name=timing]:checked'),sg=$('#suggest').value.trim();
-    if(!allFilled||!tm||!sg){$('#aErr').textContent='กรุณาประเมินทุกเกณฑ์ และตอบข้อ 4-5 ให้ครบ';return}
-    submitAssessment(c,{scores:scoreObj,timing:tm.value,suggest:sg});re()};
+    // validate required reason texts for scores ≤ 3
+    const reasonObj={};let missingReason=false;
+    crits.forEach(cr=>{if(scoreObj[cr.k]&&scoreObj[cr.k]<=3){const ta=af.querySelector(`textarea[name=reason_${cr.k}]`);const v=ta?ta.value.trim():'';if(v)reasonObj[cr.k]=v;else missingReason=true;}});
+    if(!allFilled||!tm||!sg||missingReason){$('#aErr').textContent='กรุณาประเมินทุกเกณฑ์ และระบุเหตุผลสำหรับคะแนน ≤ 3 และตอบข้อ 4-5 ให้ครบ';return}
+    submitAssessment(c,{scores:scoreObj,reasons:reasonObj,timing:tm.value,suggest:sg});re()};
   bindMentionDropdown('cmt','cmtDd','cmtDdList');
 }
 
@@ -901,6 +932,76 @@ function trByLang(lang){
   });
 }
 
+// ---- Thai public holidays (fixed + movable approx.) ----
+const TH_HOLIDAYS=(()=>{
+  const h=new Set();
+  // Fixed-date holidays (mm-dd) for 2025–2030
+  const fixed=['01-01','02-10','04-06','04-13','04-14','04-15','05-01','05-05','06-03','07-28','08-12','10-13','10-23','12-05','12-10','12-31'];
+  for(let y=2025;y<=2032;y++)fixed.forEach(md=>h.add(`${y}-${md}`));
+  // Visakha Bucha approx (varies; add common dates)
+  ['2025-05-12','2026-05-01','2027-05-20','2028-05-08','2029-05-27','2030-05-16'].forEach(d=>h.add(d));
+  // Khao Phansa approx
+  ['2025-07-10','2026-06-29','2027-07-18','2028-07-07','2029-07-25','2030-07-14'].forEach(d=>h.add(d));
+  // Makha Bucha approx
+  ['2025-02-12','2026-03-03','2027-02-20','2028-02-10','2029-02-28','2030-02-17'].forEach(d=>h.add(d));
+  return h;
+})();
+function isWorkday(d){
+  const dow=d.getDay();if(dow===0||dow===6)return false;
+  const iso=d.toLocaleDateString('en-CA');return !TH_HOLIDAYS.has(iso);
+}
+function addWorkdays(start,n,timeStr){
+  const[hh,mm]=(timeStr||'17:00').split(':').map(Number);
+  let d=new Date(start);d.setHours(0,0,0,0);
+  let count=0;
+  while(count<n){d.setDate(d.getDate()+1);if(isWorkday(d))count++}
+  d.setHours(hh,mm,0,0);return d;
+}
+function onTypeChangeDl(typeVal){
+  const isSI=typeVal==='Simultaneous Interpreter';
+  const siBlock=document.getElementById('dlSIBlock');
+  const docBlock=document.getElementById('dlDocBlock');
+  const lSI=document.getElementById('lDlSI');
+  const lDoc=document.getElementById('lDlDoc');
+  if(!siBlock||!docBlock)return;
+  siBlock.style.display=isSI?'':'none';
+  if(lSI)lSI.style.display=isSI?'':'none';
+  docBlock.style.display=isSI?'none':'';
+  if(lDoc)lDoc.style.display=isSI?'none':'';
+  if(isSI){
+    const fDlFrom=document.getElementById('fDlFrom');
+    const fDlFromT=document.getElementById('fDlFromT');
+    const fDlTo=document.getElementById('fDlTo');
+    const fDlToT=document.getElementById('fDlToT');
+    const calcSI=()=>{
+      const f=fDlFrom.value,t=fDlTo.value;
+      const el=document.getElementById('siDuration');
+      if(!el)return;
+      if(!f||!t){el.textContent='';return}
+      const df=new Date(f),dt=new Date(t);
+      if(dt<df){el.textContent='⚠️ วันสิ้นสุดต้องหลังวันเริ่มต้น';return}
+      const days=Math.round((dt-df)/86400000)+1;
+      el.textContent=`Duration: ${days} วัน (${f} ${fDlFromT.value||'09:00'} ถึง ${t} ${fDlToT.value||'17:00'})`;
+    };
+    [fDlFrom,fDlFromT,fDlTo,fDlToT].forEach(el=>{if(el)el.oninput=calcSI});
+    calcSI();
+  } else {
+    const fDlDays=document.getElementById('fDlDays');
+    const fDlTime=document.getElementById('fDlTime');
+    const calcDoc=()=>{
+      const el=document.getElementById('docDeadlineDisplay');if(!el)return;
+      const n=parseInt((fDlDays||{}).value,10);
+      const tm=(fDlTime||{}).value||'17:00';
+      if(!n||n<1){el.textContent='';return}
+      const dl=addWorkdays(new Date(),n,tm);
+      el.textContent='Deadline: '+dl.toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'long',year:'numeric'})+' '+tm+'น.';
+    };
+    if(fDlDays)fDlDays.oninput=calcDoc;
+    if(fDlTime)fDlTime.oninput=calcDoc;
+    calcDoc();
+  }
+}
+
 function openForm(c){
   const u=me();const isNew=!c;const nextId='TMS-'+String(S.seq+1).padStart(5,'0');
   const defaultLang=u.role==='Translator'?u.lang:'EN';
@@ -915,7 +1016,7 @@ function openForm(c){
     <label class="l">Language <span class="req">*</span></label>
     <div class="checks">${LANGS.map(l=>`<label><input type="radio" name="lang" value="${l.v}" ${(v.languages[0]===l.v)?'checked':''}${isNew&&u.role==='Translator'&&l.v!==u.lang?' disabled':''}> ${l.t}</label>`).join('')}</div>
     <span class="err" id="eLang"></span>
-    <label class="l" for="fType">Type <span class="req">*</span></label><select id="fType">${opt(TYPES,v.type)}</select>
+    <label class="l" for="fType">Type <span class="req">*</span></label><select id="fType" onchange="onTypeChangeDl(this.value)">${opt(TYPES,v.type)}</select>
     <label class="l">Reporter Name</label><input type="text" readonly value="${esc(v.reporter)}">
     <label class="l" for="fSec">Reporter Section <span class="req">*</span></label><select id="fSec">${opt(SECTIONS,v.section)}</select>
     <label class="l">Reporter Email</label><input type="text" readonly value="${esc(v.reporterEmail)}">
@@ -924,7 +1025,30 @@ function openForm(c){
     <label class="l" for="fEval">Evaluator <span class="req">*</span></label><select id="fEval">${opt(evals,v.evaluator,'— เลือก —')}</select><span class="err" id="eEval"></span>
     <label class="l" for="fNote">Note</label><textarea id="fNote" rows="2" maxlength="500">${esc(v.note)}</textarea>
     <label class="l" for="fPri">Priority <span class="req">*</span></label><select id="fPri">${opt(PRIORITIES,v.priority)}</select>
-    <label class="l" for="fDl">Deadline <span class="req">*</span></label><input type="date" id="fDl" value="${v.deadline?new Date(v.deadline).toLocaleDateString('en-CA'):''}"><span class="err" id="eDl"></span>
+    <input type="hidden" id="fDl">
+    <label class="l" id="lDlSI" style="display:none">Deadline <span class="req">*</span></label>
+    <div id="dlSIBlock" style="display:none">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <input type="date" id="fDlFrom" style="flex:1;min-width:120px">
+        <input type="time" id="fDlFromT" value="09:00" style="width:90px">
+        <span style="color:var(--muted)">ถึง</span>
+        <input type="date" id="fDlTo" style="flex:1;min-width:120px">
+        <input type="time" id="fDlToT" value="17:00" style="width:90px">
+      </div>
+      <div id="siDuration" style="font-size:13px;color:var(--muted);margin-top:4px"></div>
+      <span class="err" id="eDl"></span>
+    </div>
+    <label class="l" id="lDlDoc">Deadline <span class="req">*</span></label>
+    <div id="dlDocBlock">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input type="number" id="fDlDays" min="1" max="100" placeholder="จำนวนวัน" style="width:100px">
+        <span style="color:var(--muted)">วัน  เวลา</span>
+        <input type="time" id="fDlTime" value="17:00" style="width:95px">
+      </div>
+      <div id="docDeadlineDisplay" style="font-size:13px;color:var(--muted);margin-top:4px"></div>
+      <small style="color:var(--amber);display:block;margin-top:4px">⚠️ ไม่นับวันหยุดเสาร์-อาทิตย์ และวันหยุดนักขัตฤกษ์</small>
+      <span class="err" id="eDl"></span>
+    </div>
     <label class="l" for="fLink">SharePoint Link</label><input type="url" id="fLink" maxlength="500" placeholder="https://..." value="${esc(v.link)}"><span class="err" id="eLink"></span>
     <span></span><div class="m-foot" style="margin:0"><button class="btn" type="button" data-close>ยกเลิก</button><button class="btn primary" type="submit">Save</button></div>
   </form></div>`);
@@ -955,6 +1079,29 @@ function openForm(c){
     updateCollabLabel();
   });
   updateCollabLabel();
+  // ---- Init deadline UI based on type ----
+  (function initDlFromCard(){
+    const typeVal=document.getElementById('fType').value;
+    if(typeVal==='Simultaneous Interpreter'){
+      if(v.deadline){
+        const d=new Date(v.deadline);
+        document.getElementById('fDlTo').value=d.toLocaleDateString('en-CA');
+        document.getElementById('fDlToT').value=d.toTimeString().slice(0,5);
+      }
+      if(v.deadlineStart){
+        const ds=new Date(v.deadlineStart);
+        document.getElementById('fDlFrom').value=ds.toLocaleDateString('en-CA');
+        document.getElementById('fDlFromT').value=ds.toTimeString().slice(0,5);
+      }
+    } else {
+      if(v.deadline&&v.deadlineDays){
+        document.getElementById('fDlDays').value=v.deadlineDays;
+        const d=new Date(v.deadline);
+        document.getElementById('fDlTime').value=d.toTimeString().slice(0,5);
+      }
+    }
+    onTypeChangeDl(typeVal);
+  })();
 
   document.querySelectorAll('input[name=lang]').forEach(rb=>{
     rb.addEventListener('change',()=>{
@@ -975,15 +1122,26 @@ function openForm(c){
     const title=g('fTitle').value.trim();
     const langRadio=document.querySelector('input[name=lang]:checked');
     const langs=langRadio?[langRadio.value]:[];
-    const ev=g('fEval').value,dl=g('fDl').value,link=g('fLink').value.trim();
+    const ev=g('fEval').value,link=g('fLink').value.trim();
+    const typeVal=g('fType').value;
     let ok=true;
+    // Compute deadline ISO from UI
+    let deadlineISO='',deadlineStart='',deadlineDays=0;
+    if(typeVal==='Simultaneous Interpreter'){
+      const df=g('fDlFrom').value,dft=g('fDlFromT').value||'09:00',dt=g('fDlTo').value,dtt=g('fDlToT').value||'17:00';
+      if(!df||!dt){document.querySelectorAll('.err#eDl, [id=eDl]').forEach(e=>e.textContent='ระบุวันเริ่ม-สิ้นสุด');ok=false}
+      else{deadlineStart=new Date(df+'T'+dft+':00').toISOString();deadlineISO=new Date(dt+'T'+dtt+':00').toISOString()}
+    } else {
+      const days=parseInt(g('fDlDays').value,10),tm=g('fDlTime').value||'17:00';
+      if(!days||days<1||days>100){document.querySelectorAll('[id=eDl]').forEach(e=>e.textContent='ระบุจำนวนวัน 1-100');ok=false}
+      else{deadlineISO=addWorkdays(new Date(),days,tm).toISOString();deadlineDays=days}
+    }
     if(!title){g('eTitle').textContent='กรอกชื่องาน';ok=false}
     if(!langs.length){g('eLang').textContent='เลือก 1 ภาษา';ok=false}
     if(!ev){g('eEval').textContent='เลือก Evaluator';ok=false}
-    if(!dl){g('eDl').textContent='ระบุ Deadline';ok=false}
     if(link&&!safeUrl(link)){g('eLink').textContent='ลิงก์ต้องขึ้นต้นด้วย https://';ok=false}
     if(!ok)return;
-    const data={title,languages:langs,type:g('fType').value,section:g('fSec').value,assignee:g('fAsg').value,collaborators:collabSelected.filter(n=>n!==g('fAsg').value),evaluator:ev,note:g('fNote').value.trim(),priority:g('fPri').value,deadline:new Date(dl+'T17:00:00').toISOString(),link};
+    const data={title,languages:langs,type:typeVal,section:g('fSec').value,assignee:g('fAsg').value,collaborators:collabSelected.filter(n=>n!==g('fAsg').value),evaluator:ev,note:g('fNote').value.trim(),priority:g('fPri').value,deadline:deadlineISO,deadlineStart,deadlineDays,link};
     if(isNew){const st=g('fStatus').value;S.seq++;const nc=Object.assign({id:nextId,lane:'todo',status:st,reporter:u.name,reporterEmail:u.email,createdAt:nowISO(),readyAt:st==='Ready'?nowISO():'',updatedAt:nowISO(),doneAt:'',revision:0,history:[],comments:[],assessment:null,assessLink:'',cancelReason:''},data);
       S.cards.push(nc);hist(nc,`สร้างการ์ด (${st})`);log('สร้างการ์ด',nc.id);notify(team(nc),st==='Ready'?'งานใหม่ถูก assign ให้คุณแล้ว — ไฟล์พร้อมแปล':'งานใหม่ถูก assign ให้คุณแล้ว',nc.id);save();toast(`สร้าง ${nc.id} แล้ว`);closeModal()}
     else{Object.assign(c,data);hist(c,'แก้ไขรายละเอียดการ์ด');log('แก้ไขการ์ด',c.id);save();toast('บันทึกแล้ว');openCard(c.id)}
