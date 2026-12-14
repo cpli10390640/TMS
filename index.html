@@ -394,7 +394,7 @@ function assessAvg(scores){const vals=Object.values(scores||{}).filter(v=>v>0);r
 function critTableHtml(type){
   const crits=assessCrit(type);
   return `<table class="criteria-tbl"><thead><tr><th class="cn">เกณฑ์</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
-  ${crits.map(c=>`<tr><td class="cn">${esc(c.l)}</td>${[1,2,3,4,5].map(n=>`<td><div class="crit-r"><label><input type="radio" name="crit_${c.k}" value="${n}" onchange="updateAssessSum()"> ${n}</label></div></td>`).join('')}</tr><tr class="reason-row" id="reason-row-${c.k}" style="display:none"><td colspan="6" style="padding:4px 8px 10px"><label style="font-size:12px;color:var(--neg);font-weight:600">เหตุผล (บังคับ) <span class="req">*</span></label><textarea id="reason_${c.k}" name="reason_${c.k}" rows="2" placeholder="กรุณาระบุเหตุผลที่คะแนนต่ำ..." style="width:100%;margin-top:4px;padding:6px 8px;border:1px solid var(--neg);border-radius:6px;background:var(--surface);color:var(--fg);font-size:13px;resize:vertical;box-sizing:border-box"></textarea></td></tr>`).join('')}
+  ${crits.map(c=>`<tr><td class="cn">${esc(c.l)}</td>${[1,2,3,4,5].map(n=>`<td><div class="crit-r"><label><input type="radio" name="crit_${c.k}" value="${n}"> ${n}</label></div></td>`).join('')}</tr><tr class="reason-row" id="reason-row-${c.k}" style="display:none"><td colspan="6" style="padding:4px 8px 10px"><label style="font-size:12px;color:var(--neg);font-weight:600">เหตุผล (บังคับ) <span class="req">*</span></label><textarea id="reason_${c.k}" name="reason_${c.k}" rows="2" placeholder="กรุณาระบุเหตุผลที่คะแนนต่ำ..." style="width:100%;margin-top:4px;padding:6px 8px;border:1px solid var(--neg);border-radius:6px;background:var(--surface);color:var(--fg);font-size:13px;resize:vertical;box-sizing:border-box"></textarea></td></tr>`).join('')}
   </tbody></table>
   <div id="assessSum" style="display:none" class="score-sum"><div><div class="big" id="assessAvgN">—</div><div class="lbl">เฉลี่ย / 5</div></div><div class="score-bars" id="assessBars"></div></div>`;
 }
@@ -821,7 +821,9 @@ function showEvalPopup(c){
   const msg=c.lane==='review'
     ?'ถ้า Review แล้ว กรุณาทำประเมิน หรือ หากต้องการแก้ไขงาน ให้ลากไปที่เลน Correction'
     :'กรุณาทำประเมินในการ์ดนี้ให้เสร็จสิ้น';
-  openModal(head(c.id,'แจ้งเตือน')+`<div class="m-body" style="padding:20px 24px 24px"><p style="margin:0 0 20px;font-size:16px;line-height:1.6">${esc(msg)}</p><div class="m-foot" style="padding:0;border:none"><button class="btn primary" type="button" onclick="openCard('${esc(c.id)}','info',true)">ดูรายละเอียดการ์ด</button></div></div>`,true);
+  openModal(head(c.id,'แจ้งเตือน')+`<div class="m-body" style="padding:20px 24px 24px"><p style="margin:0 0 20px;font-size:16px;line-height:1.6">${esc(msg)}</p><div class="m-foot" style="padding:0;border:none"><button class="btn primary" type="button" id="goCardBtn">ดูรายละเอียดการ์ด</button></div></div>`,true);
+  const _gcb=document.getElementById('goCardBtn');
+  if(_gcb)_gcb.addEventListener('click',function(){openCard(c.id,'info',true)});
 }
 function openCard(id,tab,skipPopup){
   const c=cardBy(id);if(!c)return;
@@ -893,6 +895,7 @@ function bindCard(c){
       $('#dNo').onclick=()=>inl.innerHTML='';$('#dOk').onclick=()=>{deleteCard(c);closeModal()}}
   });
   const af=$('#assessForm');
+  if(af){af.querySelectorAll('input[type=radio][name^="crit_"]').forEach(r=>r.addEventListener('change',updateAssessSum));}
   if(af)af.onsubmit=e=>{e.preventDefault();
     const type=af.dataset.type;const crits=assessCrit(type);
     const scoreObj={};crits.forEach(cr=>{const r=af.querySelector(`input[name=crit_${cr.k}]:checked`);if(r)scoreObj[cr.k]=+r.value});
@@ -969,22 +972,7 @@ function onTypeChangeDl(typeVal){
   docBlock.style.display=isSI?'none':'';
   if(lDoc)lDoc.style.display=isSI?'none':'';
   if(isSI){
-    const fDlFrom=document.getElementById('fDlFrom');
-    const fDlFromT=document.getElementById('fDlFromT');
-    const fDlTo=document.getElementById('fDlTo');
-    const fDlToT=document.getElementById('fDlToT');
-    const calcSI=()=>{
-      const f=fDlFrom.value,t=fDlTo.value;
-      const el=document.getElementById('siDuration');
-      if(!el)return;
-      if(!f||!t){el.textContent='';return}
-      const df=new Date(f),dt=new Date(t);
-      if(dt<df){el.textContent='⚠️ วันสิ้นสุดต้องหลังวันเริ่มต้น';return}
-      const days=Math.round((dt-df)/86400000)+1;
-      el.textContent=`Duration: ${days} วัน (${f} ${fDlFromT.value||'09:00'} ถึง ${t} ${fDlToT.value||'17:00'})`;
-    };
-    [fDlFrom,fDlFromT,fDlTo,fDlToT].forEach(el=>{if(el)el.oninput=calcSI});
-    calcSI();
+    // SI: single deadline date+time — no calc needed
   } else {
     const fDlDays=document.getElementById('fDlDays');
     const fDlTime=document.getElementById('fDlTime');
@@ -1016,7 +1004,7 @@ function openForm(c){
     <label class="l">Language <span class="req">*</span></label>
     <div class="checks">${LANGS.map(l=>`<label><input type="radio" name="lang" value="${l.v}" ${(v.languages[0]===l.v)?'checked':''}${isNew&&u.role==='Translator'&&l.v!==u.lang?' disabled':''}> ${l.t}</label>`).join('')}</div>
     <span class="err" id="eLang"></span>
-    <label class="l" for="fType">Type <span class="req">*</span></label><select id="fType" onchange="onTypeChangeDl(this.value)">${opt(TYPES,v.type)}</select>
+    <label class="l" for="fType">Type <span class="req">*</span></label><select id="fType">${opt(TYPES,v.type)}</select>
     <label class="l">Reporter Name</label><input type="text" readonly value="${esc(v.reporter)}">
     <label class="l" for="fSec">Reporter Section <span class="req">*</span></label><select id="fSec">${opt(SECTIONS,v.section)}</select>
     <label class="l">Reporter Email</label><input type="text" readonly value="${esc(v.reporterEmail)}">
@@ -1028,14 +1016,10 @@ function openForm(c){
     <input type="hidden" id="fDl">
     <label class="l" id="lDlSI" style="display:none">Deadline <span class="req">*</span></label>
     <div id="dlSIBlock" style="display:none">
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <input type="date" id="fDlFrom" style="flex:1;min-width:120px">
-        <input type="time" id="fDlFromT" value="09:00" style="width:90px">
-        <span style="color:var(--muted)">ถึง</span>
-        <input type="date" id="fDlTo" style="flex:1;min-width:120px">
-        <input type="time" id="fDlToT" value="17:00" style="width:90px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input type="date" id="fDlSI" style="flex:1;min-width:140px">
+        <input type="time" id="fDlSIT" value="17:00" style="width:95px">
       </div>
-      <div id="siDuration" style="font-size:13px;color:var(--muted);margin-top:4px"></div>
       <span class="err" id="eDl"></span>
     </div>
     <label class="l" id="lDlDoc">Deadline <span class="req">*</span></label>
@@ -1085,13 +1069,10 @@ function openForm(c){
     if(typeVal==='Simultaneous Interpreter'){
       if(v.deadline){
         const d=new Date(v.deadline);
-        document.getElementById('fDlTo').value=d.toLocaleDateString('en-CA');
-        document.getElementById('fDlToT').value=d.toTimeString().slice(0,5);
-      }
-      if(v.deadlineStart){
-        const ds=new Date(v.deadlineStart);
-        document.getElementById('fDlFrom').value=ds.toLocaleDateString('en-CA');
-        document.getElementById('fDlFromT').value=ds.toTimeString().slice(0,5);
+        const si=document.getElementById('fDlSI');
+        const sit=document.getElementById('fDlSIT');
+        if(si)si.value=d.toLocaleDateString('en-CA');
+        if(sit)sit.value=d.toTimeString().slice(0,5);
       }
     } else {
       if(v.deadline&&v.deadlineDays){
@@ -1101,6 +1082,7 @@ function openForm(c){
       }
     }
     onTypeChangeDl(typeVal);
+    document.getElementById('fType').addEventListener('change',function(){onTypeChangeDl(this.value)});
   })();
 
   document.querySelectorAll('input[name=lang]').forEach(rb=>{
@@ -1128,9 +1110,9 @@ function openForm(c){
     // Compute deadline ISO from UI
     let deadlineISO='',deadlineStart='',deadlineDays=0;
     if(typeVal==='Simultaneous Interpreter'){
-      const df=g('fDlFrom').value,dft=g('fDlFromT').value||'09:00',dt=g('fDlTo').value,dtt=g('fDlToT').value||'17:00';
-      if(!df||!dt){document.querySelectorAll('.err#eDl, [id=eDl]').forEach(e=>e.textContent='ระบุวันเริ่ม-สิ้นสุด');ok=false}
-      else{deadlineStart=new Date(df+'T'+dft+':00').toISOString();deadlineISO=new Date(dt+'T'+dtt+':00').toISOString()}
+      const dsi=(g('fDlSI')||{}).value||'',tsi=(g('fDlSIT')||{}).value||'17:00';
+      if(!dsi){document.querySelectorAll('[id=eDl]').forEach(e=>e.textContent='ระบุวันที่ Deadline');ok=false}
+      else{deadlineISO=new Date(dsi+'T'+tsi+':00').toISOString()}
     } else {
       const days=parseInt(g('fDlDays').value,10),tm=g('fDlTime').value||'17:00';
       if(!days||days<1||days>100){document.querySelectorAll('[id=eDl]').forEach(e=>e.textContent='ระบุจำนวนวัน 1-100');ok=false}
