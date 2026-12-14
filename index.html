@@ -419,7 +419,7 @@ function updateAssessSum(){
   document.getElementById('assessBars').innerHTML=crits.map(c=>`<div class="sc-br"><span>${esc(c.l)}</span><div class="sc-track"><div class="sc-fill" style="width:${scores[c.k]?(scores[c.k]/5*100).toFixed(0):0}%"></div></div><span style="color:var(--${scores[c.k]?'primary':'faint'})">${scores[c.k]||'—'}</span></div>`).join('');
 }
 const AV_COLORS=['#1A7AC4','#E8417A','#00B5A5','#F5A623','#7A55A8','#29A8E0','#2E8A55','#B8650A'];
-const STORE_KEY='tms-prototype-v1';
+const STORE_KEY='tms-prototype-v2';
 const DAY=86400000;
 
 const $=s=>document.querySelector(s);
@@ -448,16 +448,16 @@ function seed(){
     {id:'0000000000008',name:'คุณเพื่อน',email:'puan@example.com',role:'Translator',lang:'Other',section:[],active:true,mobile:'',line:'',created:iso(2026,9,3),last:iso(2026,10,11,9)}
   ];
   const H=(user,lane,action,date)=>({user,lane,action,date});
-  const base=(o)=>Object.assign({languages:['EN'],type:'Document Translation',reporter:'คุณนภา',section:'FLP',reporterEmail:'napa@example.com',assignee:'',collaborators:[],evaluator:'คุณนภา',note:'',priority:'Normal',deadline:'',deadlineDays:0,deadlineStart:'',link:'',createdAt:iso(2026,10,1),readyAt:'',updatedAt:iso(2026,10,1),doneAt:'',revision:0,history:[],comments:[],assessment:null,assessLink:'',assessAt:'',assessNotified3d:false,cancelReason:'',cancelBy:'',cancelAt:''},o);
+  const base=(o)=>Object.assign({languages:['EN'],type:'Document Translation',reporter:'คุณนภา',section:'FLP',reporterEmail:'napa@example.com',assignee:'',collaborators:[],evaluator:'คุณนภา',note:'',priority:'Normal',deadline:'',deadlineDays:0,deadlineStart:'',link:'',createdAt:iso(2026,10,1),readyAt:'',updatedAt:iso(2026,10,1),doneAt:'',revision:0,history:[],comments:[],assessment:null,assessLink:'',assessAt:'',assessNotified3d:false,cancelReason:'',cancelBy:'',cancelAt:'',deadlineNotified:false,overdueNotified:false},o);
   const cards=[
-    base({id:'TMS-00001',title:'FLP Module 3 — แปลสไลด์ Q3',lane:'todo',status:'Ready',deadlineDays:5,languages:['EN'],assignee:'Anna',priority:'Urgent',deadline:iso(2026,10,20),createdAt:iso(2026,10,10),readyAt:iso(2026,10,14,9),updatedAt:iso(2026,10,14,9),link:'https://example.sharepoint.com/sites/flp/module3',history:[H('คุณนภา','To Do','สร้างการ์ด (TBC)',iso(2026,10,10)),H('คุณนภา','To Do','TBC → Ready',iso(2026,10,14,9))]}),
-    base({id:'TMS-00002',title:'LDP Leadership Guide Ch.2',lane:'todo',status:'TBC',deadlineDays:14,languages:['CN'],reporter:'คุณกิ่ง',section:'LDP',reporterEmail:'king@example.com',evaluator:'คุณกิ่ง',assignee:'Sara',deadline:iso(2026,10,31),createdAt:iso(2026,10,12),updatedAt:iso(2026,10,12),history:[H('คุณกิ่ง','To Do','สร้างการ์ด (TBC)',iso(2026,10,12))]}),
-    base({id:'TMS-00003',title:'HR Policy Annual Update',lane:'en',status:'On Going',deadlineDays:10,languages:['EN'],assignee:'Anna',collaborators:['James'],deadline:iso(2026,10,17),createdAt:iso(2026,10,2),readyAt:iso(2026,10,3),updatedAt:iso(2026,10,6),history:[H('คุณนภา','To Do','สร้างการ์ด (Ready)',iso(2026,10,3)),H('Anna','English','To Do → English',iso(2026,10,6))]}),
-    base({id:'TMS-00004',title:'Safety Training Manual',lane:'cn',status:'On Going',deadlineDays:10,languages:['CN'],assignee:'Sara',collaborators:['มาลี'],reporter:'คุณกิ่ง',section:'KM',reporterEmail:'king@example.com',evaluator:'คุณกิ่ง',deadline:iso(2026,10,12),createdAt:iso(2026,9,28),readyAt:iso(2026,9,29),updatedAt:iso(2026,9,30),history:[H('คุณกิ่ง','To Do','สร้างการ์ด (Ready)',iso(2026,9,29)),H('Sara','Chinese','To Do → Chinese',iso(2026,9,30))]}),
-    base({id:'TMS-00005',title:'VN: Onboarding Deck',lane:'other',status:'On Going',deadlineDays:42,languages:['VN'],assignee:'คุณเพื่อน',collaborators:['James','Sara'],reporter:'Chaniporn Thipkul',reporterEmail:'chanipon@cpli.co.th',evaluator:'Chaniporn Thipkul',priority:'Urgent',deadline:iso(2026,11,12),note:'James ทำบท 1-2  Sara ทำบท 3-4',createdAt:iso(2026,9,10),readyAt:iso(2026,9,12),updatedAt:iso(2026,10,14,9),link:'https://example.sharepoint.com/sites/hr/onboarding',history:[H('Chaniporn Thipkul','To Do','สร้างการ์ด (TBC)',iso(2026,9,10)),H('Chaniporn Thipkul','To Do','TBC → Ready',iso(2026,9,12)),H('คุณเพื่อน','Other','To Do → Other',iso(2026,9,15))],comments:[{user:'Anna',text:'ขอไฟล์ Final หน่อยค่ะ',date:iso(2026,10,14,7)},{user:'คุณนภา',text:'อัปเดตไฟล์ Final แล้วนะคะ @Anna รบกวนตรวจสอบหน่อย',date:iso(2026,10,14,9)}]}),
-    base({id:'TMS-00006',title:'FLP Q2 Summary EN',lane:'review',status:'Review',deadlineDays:14,languages:['EN'],assignee:'James',deadline:iso(2026,10,16),createdAt:iso(2026,9,25),readyAt:iso(2026,9,25),updatedAt:iso(2026,10,12),history:[H('คุณนภา','To Do','สร้างการ์ด (Ready)',iso(2026,9,25)),H('James','English','To Do → English',iso(2026,9,26)),H('James','Review','English → Review',iso(2026,10,12))]}),
-    base({id:'TMS-00007',title:'LDP Module 1 CN',lane:'assessment',status:'Assessment',deadlineDays:17,languages:['CN'],assignee:'มาลี',reporter:'คุณกิ่ง',section:'LDP',reporterEmail:'king@example.com',evaluator:'คุณกิ่ง',deadline:iso(2026,10,15),createdAt:iso(2026,9,20),readyAt:iso(2026,9,21),updatedAt:iso(2026,10,13),revision:1,assessLink:'FORM-00007',assessAt:iso(2026,10,13),assessNotified3d:false,history:[H('คุณกิ่ง','To Do','สร้างการ์ด (Ready)',iso(2026,9,21)),H('มาลี','Chinese','To Do → Chinese',iso(2026,9,22)),H('มาลี','Review','Chinese → Review',iso(2026,10,1)),H('คุณกิ่ง','Correction','Review → Correction',iso(2026,10,3)),H('มาลี','Review','Correction → Review',iso(2026,10,8)),H('คุณกิ่ง','Assessment','Review → Assessment',iso(2026,10,13))]}),
-    base({id:'TMS-00008',title:'PLP Workshop Script',lane:'correction',status:'Edit',deadlineDays:16,languages:['CN'],assignee:'Sara',reporter:'คุณนภา',section:'PLP',deadline:iso(2026,10,22),createdAt:iso(2026,9,30),readyAt:iso(2026,9,30),updatedAt:iso(2026,10,11,14),revision:1,history:[H('คุณนภา','To Do','สร้างการ์ด (Ready)',iso(2026,9,30)),H('Sara','Chinese','To Do → Chinese',iso(2026,10,1)),H('Sara','Review','Chinese → Review',iso(2026,10,9)),H('คุณนภา','Correction','Review → Correction',iso(2026,10,11))],comments:[{user:'คุณนภา',text:'@Sara หน้า 4-6 ศัพท์เทคนิคยังไม่ตรง glossary ค่ะ',date:iso(2026,10,11,14)}]}),
+    base({id:'TMS-00001',title:'FLP Module 3 — แปลสไลด์ Q3',lane:'todo',status:'Ready',deadlineDays:5,languages:['EN'],assignee:'Anna',priority:'Urgent',deadline:iso(2026,12,19),createdAt:iso(2026,12,5),readyAt:iso(2026,12,9,9),updatedAt:iso(2026,12,9,9),link:'https://example.sharepoint.com/sites/flp/module3',history:[H('คุณนภา','To Do','สร้างการ์ด (TBC)',iso(2026,12,5)),H('คุณนภา','To Do','TBC → Ready',iso(2026,12,9,9))]}),
+    base({id:'TMS-00002',title:'LDP Leadership Guide Ch.2',lane:'todo',status:'TBC',deadlineDays:14,languages:['CN'],reporter:'คุณกิ่ง',section:'LDP',reporterEmail:'king@example.com',evaluator:'คุณกิ่ง',assignee:'Sara',deadline:iso(2027,1,10),createdAt:iso(2026,12,7),updatedAt:iso(2026,12,7),history:[H('คุณกิ่ง','To Do','สร้างการ์ด (TBC)',iso(2026,12,7))]}),
+    base({id:'TMS-00003',title:'HR Policy Annual Update',lane:'en',status:'On Going',deadlineDays:10,languages:['EN'],assignee:'Anna',collaborators:['James'],deadline:iso(2026,12,24),createdAt:iso(2026,11,27),readyAt:iso(2026,11,28),updatedAt:iso(2026,12,1),history:[H('คุณนภา','To Do','สร้างการ์ด (Ready)',iso(2026,11,28)),H('Anna','English','To Do → English',iso(2026,12,1))]}),
+    base({id:'TMS-00004',title:'Safety Training Manual',lane:'cn',status:'On Going',deadlineDays:10,languages:['CN'],assignee:'Sara',collaborators:['มาลี'],reporter:'คุณกิ่ง',section:'KM',reporterEmail:'king@example.com',evaluator:'คุณกิ่ง',deadline:iso(2026,12,10),createdAt:iso(2026,11,20),readyAt:iso(2026,11,21),updatedAt:iso(2026,11,25),history:[H('คุณกิ่ง','To Do','สร้างการ์ด (Ready)',iso(2026,11,21)),H('Sara','Chinese','To Do → Chinese',iso(2026,11,25))]}),
+    base({id:'TMS-00005',title:'VN: Onboarding Deck',lane:'other',status:'On Going',deadlineDays:42,languages:['VN'],assignee:'คุณเพื่อน',collaborators:['James','Sara'],reporter:'Chaniporn Thipkul',reporterEmail:'chanipon@cpli.co.th',evaluator:'Chaniporn Thipkul',priority:'Urgent',deadline:iso(2027,2,10),note:'James ทำบท 1-2  Sara ทำบท 3-4',createdAt:iso(2026,11,1),readyAt:iso(2026,11,3),updatedAt:iso(2026,12,9,9),link:'https://example.sharepoint.com/sites/hr/onboarding',history:[H('Chaniporn Thipkul','To Do','สร้างการ์ด (TBC)',iso(2026,11,1)),H('Chaniporn Thipkul','To Do','TBC → Ready',iso(2026,11,3)),H('คุณเพื่อน','Other','To Do → Other',iso(2026,11,8))],comments:[{user:'Anna',text:'ขอไฟล์ Final หน่อยค่ะ',date:iso(2026,12,9,7)},{user:'คุณนภา',text:'อัปเดตไฟล์ Final แล้วนะคะ @Anna รบกวนตรวจสอบหน่อย',date:iso(2026,12,9,9)}]}),
+    base({id:'TMS-00006',title:'FLP Q2 Summary EN',lane:'review',status:'Review',deadlineDays:14,languages:['EN'],assignee:'James',deadline:iso(2026,12,20),createdAt:iso(2026,11,20),readyAt:iso(2026,11,20),updatedAt:iso(2026,12,7),history:[H('คุณนภา','To Do','สร้างการ์ด (Ready)',iso(2026,11,20)),H('James','English','To Do → English',iso(2026,11,21)),H('James','Review','English → Review',iso(2026,12,7))]}),
+    base({id:'TMS-00007',title:'LDP Module 1 CN',lane:'assessment',status:'Assessment',deadlineDays:17,languages:['CN'],assignee:'มาลี',reporter:'คุณกิ่ง',section:'LDP',reporterEmail:'king@example.com',evaluator:'คุณกิ่ง',deadline:iso(2026,12,18),createdAt:iso(2026,11,15),readyAt:iso(2026,11,16),updatedAt:iso(2026,12,8),revision:1,assessLink:'FORM-00007',assessAt:iso(2026,12,8),assessNotified3d:false,history:[H('คุณกิ่ง','To Do','สร้างการ์ด (Ready)',iso(2026,11,16)),H('มาลี','Chinese','To Do → Chinese',iso(2026,11,17)),H('มาลี','Review','Chinese → Review',iso(2026,11,26)),H('คุณกิ่ง','Correction','Review → Correction',iso(2026,11,28)),H('มาลี','Review','Correction → Review',iso(2026,12,3)),H('คุณกิ่ง','Assessment','Review → Assessment',iso(2026,12,8))]}),
+    base({id:'TMS-00008',title:'PLP Workshop Script',lane:'correction',status:'Edit',deadlineDays:16,languages:['CN'],assignee:'Sara',reporter:'คุณนภา',section:'PLP',deadline:iso(2026,12,26),createdAt:iso(2026,11,25),readyAt:iso(2026,11,25),updatedAt:iso(2026,12,6,14),revision:1,history:[H('คุณนภา','To Do','สร้างการ์ด (Ready)',iso(2026,11,25)),H('Sara','Chinese','To Do → Chinese',iso(2026,11,26)),H('Sara','Review','Chinese → Review',iso(2026,12,4)),H('คุณนภา','Correction','Review → Correction',iso(2026,12,6))],comments:[{user:'คุณนภา',text:'@Sara หน้า 4-6 ศัพท์เทคนิคยังไม่ตรง glossary ค่ะ',date:iso(2026,12,6,14)}]}),
     base({id:'TMS-00009',title:'CPVS : VDO',lane:'done',status:'Done',deadlineDays:15,languages:['Other'],type:'Video Translation',assignee:'คุณเพื่อน',section:'Convention',deadline:iso(2026,10,10),createdAt:iso(2026,9,15),readyAt:iso(2026,9,16),updatedAt:iso(2026,10,8),doneAt:iso(2026,10,8),assessLink:'FORM-00009',assessment:{score:5,timing:'ตามกำหนด',suggest:'คุณภาพดีมาก',by:'คุณนภา',date:iso(2026,10,8)},history:[H('คุณนภา','Done','ประเมินเสร็จ → Done',iso(2026,10,8))]})
   ];
   const old=[
@@ -476,9 +476,9 @@ function seed(){
   old.forEach((o,i)=>{const n=10+i;const done=iso(2026,o[5],o[6]);const rp=['KM','LDP'].includes(o[4])?'คุณกิ่ง':'คุณนภา';const re=['KM','LDP'].includes(o[4])?'king@example.com':'napa@example.com';cards.push(base({id:'TMS-'+String(n).padStart(5,'0'),title:o[0],lane:'done',status:'Done',languages:[o[1]],type:o[2],assignee:o[3],section:o[4],reporter:rp,reporterEmail:re,evaluator:rp,deadline:done,createdAt:new Date(new Date(done)-12*DAY).toISOString(),readyAt:new Date(new Date(done)-11*DAY).toISOString(),doneAt:done,updatedAt:done,deadlineDays:o[9]||14,assessLink:'FORM-'+n,assessment:{score:o[7],timing:o[8],suggest:o[10]||'',by:rp,date:done},history:[H(rp,'Done','ประเมินเสร็จ → Done',done)]}))});
   cards.push(base({id:'TMS-00021',title:'KM Newsletter ฉบับ ก.ย.',lane:'todo',status:'Cancel',deadlineDays:7,languages:['EN'],section:'KM',reporter:'คุณกิ่ง',reporterEmail:'king@example.com',evaluator:'คุณกิ่ง',cancelReason:'ทีม KM ยกเลิกการจัดทำฉบับนี้',cancelBy:'คุณกิ่ง',cancelAt:iso(2026,9,8),createdAt:iso(2026,9,5),updatedAt:iso(2026,9,8),history:[H('คุณกิ่ง','To Do','Cancel: ทีม KM ยกเลิกการจัดทำฉบับนี้',iso(2026,9,8))]}));
   const notis=[
-    {id:'n1',to:['Anna'],text:'คุณนภา กล่าวถึงคุณ : อัปเดตไฟล์ Final แล้วนะคะ @Anna รบกวนตรวจสอบหน่อย',card:'TMS-00005',date:iso(2026,10,14,9),read:{}},
-    {id:'n2',to:['Anna'],text:'ไฟล์ final แล้ว! สามารถเริ่มแปลได้',card:'TMS-00001',date:iso(2026,10,14,9),read:{}},
-    {id:'n3',to:['Sara'],text:'งานใหม่ถูก assign ให้คุณแล้ว',card:'TMS-00002',date:iso(2026,10,12),read:{}},
+    {id:'n1',to:['Anna'],text:'คุณนภา กล่าวถึงคุณ : อัปเดตไฟล์ Final แล้วนะคะ @Anna รบกวนตรวจสอบหน่อย',card:'TMS-00005',date:iso(2026,12,9,9),read:{}},
+    {id:'n2',to:['Anna'],text:'ไฟล์ final แล้ว! สามารถเริ่มแปลได้',card:'TMS-00001',date:iso(2026,12,9,9),read:{}},
+    {id:'n3',to:['Sara'],text:'งานใหม่ถูก assign ให้คุณแล้ว',card:'TMS-00002',date:iso(2026,12,7),read:{}},
     {id:'n4',to:['คุณนภา'],text:'แปลเสร็จแล้วพร้อม Review',card:'TMS-00006',date:iso(2026,10,12),read:{}},
     {id:'n5',to:['Sara'],text:'งานต้องการการแก้ไข กรุณาตรวจสอบ',card:'TMS-00008',date:iso(2026,10,11),read:{}},
     {id:'n6',to:['คุณกิ่ง'],text:'พร้อมประเมิน — ลิงก์ประเมินถูกส่งให้คุณแล้ว',card:'TMS-00007',date:iso(2026,10,13),read:{}},
@@ -507,8 +507,27 @@ function checkAssessOverdue(){
     }
   });
 }
-function save(){checkAssessOverdue();try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}catch(e){}}
-load();checkAssessOverdue();
+function checkDeadlineNotifs(){
+  if(!S||!S.cards)return;
+  const now=Date.now();
+  const todayStr=new Date().toISOString().slice(0,10);
+  S.cards.forEach(c=>{
+    if(!c.deadline||c.lane==='done'||c.status==='Cancel')return;
+    const involved=[...new Set([c.assignee,...(c.collaborators||[]),c.reporter,c.evaluator].filter(Boolean))];
+    const dl=new Date(c.deadline);
+    const dlStr=dl.toISOString().slice(0,10);
+    if(!c.deadlineNotified&&dlStr===todayStr){
+      c.deadlineNotified=true;
+      notify(involved,`วันนี้ครบกำหนดส่ง — ${c.id} ${c.title}`,c.id);
+    }
+    if(!c.overdueNotified&&now>dl.getTime()){
+      c.overdueNotified=true;
+      notify(involved,`เลยกำหนดแล้ว — ${c.id} ${c.title}`,c.id);
+    }
+  });
+}
+function save(){checkAssessOverdue();checkDeadlineNotifs();try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}catch(e){}}
+load();checkAssessOverdue();checkDeadlineNotifs();
 const ui={view:'board',f:{},notiTab:'all',acf:{},uf:{},dashf:{},msOpen:null,dashTab:''};
 try{const v=localStorage.getItem(STORE_KEY+'-view');if(v)ui.view=v}catch(e){}
 
