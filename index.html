@@ -772,7 +772,7 @@ function viewCal(){
   for(let i=1;i<=trailing;i++){
     cells+=`<div class="cal-cell other-month"><div class="cal-dn">${i}</div></div>`;
   }
-  return `<div class="topbar"><div><h1>ปฏิทินงานล่าม</h1><div class="sub">ตารางงานทั้งหมด — แสดงตาม Deadline ของการ์ดทุกประเภท</div></div></div>
+  return `<div class="topbar"><div><h1>ปฏิทินงานล่าม</h1><div class="sub">ตารางงาน Simultaneous Interpretation — แสดงตาม Deadline</div></div></div>
     <div class="panel">
       <div class="cal-nav">
         <button class="btn" type="button" id="calPrev">‹ ก่อนหน้า</button>
@@ -780,7 +780,7 @@ function viewCal(){
         <button class="btn" type="button" id="calNext">ถัดไป ›</button>
       </div>
       <div class="cal-grid">${dowRow}${cells}</div>
-      <div class="cal-legend"><span class="leg-dot"></span><span>งานทุกประเภทที่มี Deadline</span></div>
+      <div class="cal-legend"><span class="leg-dot"></span><span>งาน Type: Simultaneous Interpreter</span></div>
     </div>
     <div class="cal-pop-back" id="calPopBack">
       <div class="cal-pop" role="dialog" aria-modal="true">
