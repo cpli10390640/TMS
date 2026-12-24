@@ -117,18 +117,18 @@ main{min-width:0;padding-block:12px 28px;padding-left:max(14px,env(safe-area-ins
 .lane[data-lane="correction"] .lane-h{background:var(--l-correct);color:var(--l-correct-fg)} .lane[data-lane="correction"] .cnt{background:var(--l-correct-fg)}
 .lane[data-lane="done"] .lane-h{background:var(--l-done);color:var(--l-done-fg)} .lane[data-lane="done"] .cnt{background:var(--l-done-fg)}
 
-.card{background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 7px;box-shadow:var(--shadow);cursor:pointer;display:grid;gap:4px;text-align:left;width:100%}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 6px;box-shadow:var(--shadow);cursor:pointer;display:grid;gap:2px;text-align:left;width:100%}
 .card:hover{border-color:var(--primary)}
 .card[draggable="true"]{cursor:grab}
 .card.dragging{opacity:.4}
-.card .cid{font-size:9px;color:var(--faint)}
-.card .ttl{font-weight:600;font-size:10px;line-height:1.35}
-.card .row{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-.card .foot{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted)}
+.card .cid{font-size:8px;color:var(--faint)}
+.card .ttl{font-weight:600;font-size:9px;line-height:1.3}
+.card .row{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.card .foot{display:flex;justify-content:space-between;align-items:center;font-size:8px;color:var(--muted)}
 .card .late{color:var(--neg);font-weight:600}
-.urgent{font-size:10px;font-weight:700;color:var(--neg);letter-spacing:.04em}
+.urgent{font-size:8px;font-weight:700;color:var(--neg);letter-spacing:.04em}
 
-.chip{display:inline-block;font-size:9px;font-weight:600;border-radius:4px;padding:1px 4px;line-height:1.5;white-space:nowrap}
+.chip{display:inline-block;font-size:8px;font-weight:600;border-radius:3px;padding:1px 3px;line-height:1.4;white-space:nowrap}
 .s-tbc{background:color-mix(in srgb,var(--amber) 22%,transparent);color:var(--l-other-fg)}
 .s-ready{background:color-mix(in srgb,var(--pos) 22%,transparent);color:var(--l-done-fg)}
 .s-ongoing{background:var(--sky);color:#fff}
@@ -137,9 +137,9 @@ main{min-width:0;padding-block:12px 28px;padding-left:max(14px,env(safe-area-ins
 .s-done{background:color-mix(in srgb,var(--pos) 22%,transparent);color:var(--l-done-fg)}
 .s-cancel{background:var(--line-2);color:var(--muted)}
 .s-assess{background:color-mix(in srgb,var(--pink) 18%,transparent);color:var(--l-assess-fg)}
-.tag{font-size:9px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.tag{font-size:8px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 3px}
 
-.av{width:15px;height:15px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:9px;font-weight:600;flex:none}
+.av{width:13px;height:13px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:8px;font-weight:600;flex:none}
 .av.lg{width:24px;height:24px;font-size:11px}
 .avs{display:flex}
 .avs .av{margin-left:-4px;border:2px solid var(--surface)}
@@ -702,7 +702,7 @@ function filterBar(f,keys,prefix){
     sec:msField(f,'sec',SECTIONS,prefix,'Reporter Section'),
     pri:msField(f,'pri',PRIORITIES,prefix,'Priority'),
     asg:msField(f,'asg',translators().map(u=>u.name),prefix,'Assignee'),
-    dl:(()=>{const AC=f.dl_chip||'';const chips=[{v:'today',l:'วันนี้'},{v:'7d',l:'7 วัน'},{v:'30d',l:'30 วัน'},{v:'month',l:'เดือนนี้'},{v:'overdue',l:'⚠ Overdue'},{v:'custom',l:'📅 กำหนดเอง'}];const chipsHtml=chips.map(c=>`<button type="button" data-dl-chip="${prefix}" data-chip-val="${c.v}" style="padding:4px 11px;border-radius:16px;font-size:14px;font-weight:600;cursor:pointer;border:1.5px solid ${AC===c.v?'var(--primary)':'var(--line-2)'};background:${AC===c.v?'var(--primary)':'var(--surface-2)'};color:${AC===c.v?'#fff':'var(--muted)'};font-family:inherit;white-space:nowrap;transition:.12s">${c.l}</button>`).join('');const clearHtml=AC?`<button type="button" data-dl-clear="${prefix}" style="padding:4px 10px;border:none;background:color-mix(in srgb,var(--neg) 15%,transparent);color:var(--neg);border-radius:16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">✕ ล้าง</button>`:'';const customHtml=AC==='custom'?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><label style="display:grid;gap:3px;font-size:13px;color:var(--muted);letter-spacing:.03em;text-transform:uppercase">ตั้งแต่<input type="date" id="${prefix}-dl_from" data-f="dl_from" value="${esc(f.dl_from||'')}" style="min-width:130px"></label><span style="color:var(--faint);font-size:16px">—</span><label style="display:grid;gap:3px;font-size:13px;color:var(--muted);letter-spacing:.03em;text-transform:uppercase">ถึง<input type="date" id="${prefix}-dl_to" data-f="dl_to" value="${esc(f.dl_to||'')}" style="min-width:130px"></label></div>`:'';return `<div style="grid-column:1/-1"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap">📅 Deadline</span>${chipsHtml}${clearHtml}</div>${customHtml}</div>`;})(),
+    dl:(()=>{const AC=f.dl_chip||'';const chips=[{v:'today',l:'วันนี้'},{v:'7d',l:'7 วัน'},{v:'30d',l:'30 วัน'},{v:'month',l:'เดือนนี้'},{v:'overdue',l:'⚠ Overdue'},{v:'custom',l:'📅 กำหนดเอง'}];const chipsHtml=chips.map(c=>`<button type="button" data-dl-chip="${prefix}" data-chip-val="${c.v}" style="padding:3px 8px;border-radius:16px;font-size:10px;font-weight:600;cursor:pointer;border:1.5px solid ${AC===c.v?'var(--primary)':'var(--line-2)'};background:${AC===c.v?'var(--primary)':'var(--surface-2)'};color:${AC===c.v?'#fff':'var(--muted)'};font-family:inherit;white-space:nowrap;transition:.12s">${c.l}</button>`).join('');const clearHtml=AC?`<button type="button" data-dl-clear="${prefix}" style="padding:3px 7px;border:none;background:color-mix(in srgb,var(--neg) 15%,transparent);color:var(--neg);border-radius:16px;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit">✕ ล้าง</button>`:'';const customHtml=AC==='custom'?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><label style="display:grid;gap:2px;font-size:9px;color:var(--muted);letter-spacing:.03em;text-transform:uppercase">ตั้งแต่<input type="date" id="${prefix}-dl_from" data-f="dl_from" value="${esc(f.dl_from||'')}" style="min-width:110px"></label><span style="color:var(--faint);font-size:12px">—</span><label style="display:grid;gap:2px;font-size:9px;color:var(--muted);letter-spacing:.03em;text-transform:uppercase">ถึง<input type="date" id="${prefix}-dl_to" data-f="dl_to" value="${esc(f.dl_to||'')}" style="min-width:110px"></label></div>`:'';return `<div style="grid-column:1/-1"><div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center"><span style="font-size:9px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap">📅 Deadline</span>${chipsHtml}${clearHtml}</div>${customHtml}</div>`;})(),
     st:`<label>Status<select id="${prefix}-st" data-f="st">${opt(STATUSES.filter(s=>s!=='Cancel'),f.st,'All')}</select></label>`,
     type:msField(f,'type',TYPES,prefix,'Type'),
     lane:`<label>Lane<select id="${prefix}-lane" data-f="lane">${opt(LANES.map(l=>({v:l.id,t:l.name})),f.lane,'All')}</select></label>`,
