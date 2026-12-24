@@ -355,15 +355,19 @@ svg text{fill:var(--muted);font-family:var(--font)}
 .cal-pop-head h3{margin:0;font-size:17px}
 .cal-pop-head small{font-size:13px;opacity:.9;display:block;margin-top:2px}
 .cal-pop-body{padding:16px 20px 20px;overflow-y:auto}
-.cal-job-item{background:var(--surface-2);border-radius:10px;padding:12px 14px;margin-bottom:10px;cursor:pointer;border:1.5px solid var(--line);transition:border-color .12s}
-.cal-job-item:hover{border-color:var(--teal)}
+.cal-job-item{background:var(--surface-2);border-radius:10px;padding:14px 16px;margin-bottom:10px;border:1.5px solid var(--line)}
 .cal-job-item:last-child{margin-bottom:0}
-.cal-job-cid{font-size:12px;color:var(--faint);font-family:var(--mono);margin-bottom:3px}
-.cal-job-ttl{font-weight:600;font-size:15px;color:var(--fg);margin-bottom:8px}
-.cal-job-people{display:flex;flex-wrap:wrap;gap:6px}
-.cal-job-person{display:inline-flex;align-items:center;gap:5px;background:var(--primary-soft);border-radius:6px;padding:3px 8px;font-size:13px;color:var(--primary)}
-.cal-job-person.collab{background:color-mix(in srgb,var(--teal) 15%,transparent);color:var(--teal)}
-.cal-job-hint{font-size:12px;color:var(--faint);margin-top:6px}
+.cal-job-cid{font-size:12px;color:var(--teal);font-family:var(--mono);font-weight:600;margin-bottom:4px}
+.cal-job-ttl{font-weight:700;font-size:15px;color:var(--fg);margin-bottom:10px;line-height:1.4}
+.cal-job-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:7px;font-size:13px}
+.cal-job-lbl{color:var(--muted);min-width:88px;flex:none;padding-top:1px}
+.cal-job-val{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.cal-job-person{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--fg)}
+.cal-job-person.collab{color:var(--muted)}
+.cal-job-dl{display:inline-flex;align-items:center;gap:5px;background:color-mix(in srgb,var(--teal) 15%,transparent);color:var(--teal);border-radius:6px;padding:3px 10px;font-size:13px;font-weight:600}
+.cal-job-foot{display:flex;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.cal-job-goto{display:inline-flex;align-items:center;gap:5px;background:var(--primary);color:#fff;border:none;border-radius:7px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:background .12s}
+.cal-job-goto:hover{background:var(--primary-dark,#1565c0)}
 
 </style>
 </head>
@@ -452,7 +456,7 @@ function updateAssessSum(){
   document.getElementById('assessBars').innerHTML=crits.map(c=>`<div class="sc-br"><span>${esc(c.l)}</span><div class="sc-track"><div class="sc-fill" style="width:${scores[c.k]?(scores[c.k]/5*100).toFixed(0):0}%"></div></div><span style="color:var(--${scores[c.k]?'primary':'faint'})">${scores[c.k]||'—'}</span></div>`).join('');
 }
 const AV_COLORS=['#1A7AC4','#E8417A','#00B5A5','#F5A623','#7A55A8','#29A8E0','#2E8A55','#B8650A'];
-const STORE_KEY='tms-prototype-v4';
+const STORE_KEY='tms-prototype-v5';
 const DAY=86400000;
 
 const $=s=>document.querySelector(s);
@@ -491,7 +495,11 @@ function seed(){
     base({id:'TMS-00006',title:'FLP Q2 Summary EN',lane:'review',status:'Review',deadlineDays:14,languages:['EN'],assignee:'James',deadline:iso(2026,12,20),createdAt:iso(2026,11,20),readyAt:iso(2026,11,20),updatedAt:iso(2026,12,7),history:[H('คุณนภา','To Do','สร้างการ์ด (Ready)',iso(2026,11,20)),H('James','English','To Do → English',iso(2026,11,21)),H('James','Review','English → Review',iso(2026,12,7))]}),
     base({id:'TMS-00007',title:'LDP Module 1 CN',lane:'assessment',status:'Assessment',deadlineDays:17,languages:['CN'],assignee:'มาลี',reporter:'คุณกิ่ง',section:'LDP',reporterEmail:'king@example.com',evaluator:'คุณกิ่ง',deadline:iso(2026,12,18),createdAt:iso(2026,11,15),readyAt:iso(2026,11,16),updatedAt:iso(2026,12,8),revision:1,assessLink:'FORM-00007',assessAt:iso(2026,12,8),assessNotified3d:false,history:[H('คุณกิ่ง','To Do','สร้างการ์ด (Ready)',iso(2026,11,16)),H('มาลี','Chinese','To Do → Chinese',iso(2026,11,17)),H('มาลี','Review','Chinese → Review',iso(2026,11,26)),H('คุณกิ่ง','Correction','Review → Correction',iso(2026,11,28)),H('มาลี','Review','Correction → Review',iso(2026,12,3)),H('คุณกิ่ง','Assessment','Review → Assessment',iso(2026,12,8))]}),
     base({id:'TMS-00008',title:'PLP Workshop Script',lane:'correction',status:'Edit',deadlineDays:16,languages:['CN'],assignee:'Sara',reporter:'คุณนภา',section:'PLP',deadline:iso(2026,12,26),createdAt:iso(2026,11,25),readyAt:iso(2026,11,25),updatedAt:iso(2026,12,6,14),revision:1,history:[H('คุณนภา','To Do','สร้างการ์ด (Ready)',iso(2026,11,25)),H('Sara','Chinese','To Do → Chinese',iso(2026,11,26)),H('Sara','Review','Chinese → Review',iso(2026,12,4)),H('คุณนภา','Correction','Review → Correction',iso(2026,12,6))],comments:[{user:'คุณนภา',text:'@Sara หน้า 4-6 ศัพท์เทคนิคยังไม่ตรง glossary ค่ะ',date:iso(2026,12,6,14)}]}),
-    base({id:'TMS-00009',title:'CPVS : VDO',lane:'done',status:'Done',deadlineDays:15,languages:['Other'],type:'Video Translation',assignee:'คุณเพื่อน',section:'Convention',deadline:iso(2026,10,10),createdAt:iso(2026,9,15),readyAt:iso(2026,9,16),updatedAt:iso(2026,10,8),doneAt:iso(2026,10,8),assessLink:'FORM-00009',assessment:{score:5,timing:'ตามกำหนด',suggest:'คุณภาพดีมาก',by:'คุณนภา',date:iso(2026,10,8)},history:[H('คุณนภา','Done','ประเมินเสร็จ → Done',iso(2026,10,8))]})
+    base({id:'TMS-00009',title:'CPVS : VDO',lane:'done',status:'Done',deadlineDays:15,languages:['Other'],type:'Video Translation',assignee:'คุณเพื่อน',section:'Convention',deadline:iso(2026,10,10),createdAt:iso(2026,9,15),readyAt:iso(2026,9,16),updatedAt:iso(2026,10,8),doneAt:iso(2026,10,8),assessLink:'FORM-00009',assessment:{score:5,timing:'ตามกำหนด',suggest:'คุณภาพดีมาก',by:'คุณนภา',date:iso(2026,10,8)},history:[H('คุณนภา','Done','ประเมินเสร็จ → Done',iso(2026,10,8))]}),
+    base({id:'TMS-00022',title:'FLP Annual Convention — ล่ามภาษาอังกฤษ',lane:'en',status:'On Going',type:'Simultaneous Interpreter',deadlineDays:1,languages:['EN'],assignee:'Anna',collaborators:['James'],section:'FLP',priority:'Urgent',deadline:iso(2026,12,26),createdAt:iso(2026,12,10),readyAt:iso(2026,12,10,9),updatedAt:iso(2026,12,10,9),history:[H('คุณนภา','To Do','สร้างการ์ด (Ready)',iso(2026,12,10)),H('Anna','English','To Do → English',iso(2026,12,12))]}),
+    base({id:'TMS-00023',title:'LDP Leadership Summit — ล่ามจีน',lane:'cn',status:'On Going',type:'Simultaneous Interpreter',deadlineDays:1,languages:['CN'],assignee:'Sara',collaborators:['มาลี'],reporter:'คุณกิ่ง',section:'LDP',reporterEmail:'king@example.com',evaluator:'คุณกิ่ง',deadline:iso(2026,12,28),createdAt:iso(2026,12,11),readyAt:iso(2026,12,11,10),updatedAt:iso(2026,12,11,10),history:[H('คุณกิ่ง','To Do','สร้างการ์ด (Ready)',iso(2026,12,11)),H('Sara','Chinese','To Do → Chinese',iso(2026,12,13))]}),
+    base({id:'TMS-00024',title:'Convention Opening Ceremony — ล่ามภาษาอื่นๆ',lane:'other',status:'On Going',type:'Simultaneous Interpreter',deadlineDays:1,languages:['Other'],assignee:'คุณเพื่อน',collaborators:['James'],section:'Convention',priority:'Urgent',deadline:iso(2026,12,24),createdAt:iso(2026,12,9),readyAt:iso(2026,12,9,9),updatedAt:iso(2026,12,9,9),history:[H('คุณนภา','To Do','สร้างการ์ด (Ready)',iso(2026,12,9)),H('คุณเพื่อน','Other','To Do → Other',iso(2026,12,10))]}),
+    base({id:'TMS-00025',title:'SLP Year-End Symposium — ล่ามภาษาอังกฤษ',lane:'en',status:'On Going',type:'Simultaneous Interpreter',deadlineDays:1,languages:['EN'],assignee:'James',collaborators:[],section:'SLP',deadline:iso(2026,12,30),createdAt:iso(2026,12,15),readyAt:iso(2026,12,15,9),updatedAt:iso(2026,12,15,9),history:[H('คุณนภา','To Do','สร้างการ์ด (Ready)',iso(2026,12,15)),H('James','English','To Do → English',iso(2026,12,16))]})
   ];
   const old=[
     ['DGT Data Literacy Deck','EN','Document Translation','Anna','DGT',1,20,4,'ตามกำหนด',7,'เนื้อหาชัดเจน ครบถ้วน'],
@@ -524,7 +532,7 @@ function seed(){
     {date:iso(2026,10,12),user:'James',action:'English → Review',target:'TMS-00006'},
     {date:iso(2026,10,12),user:'คุณกิ่ง',action:'สร้างการ์ด',target:'TMS-00002'}
   ];
-  return {users,cards,notis,audit,me:'Chaniporn Thipkul',seq:21};
+  return {users,cards,notis,audit,me:'Chaniporn Thipkul',seq:25};
 }
 
 let S;
@@ -636,7 +644,7 @@ function addComment(c,text){c.comments.push({user:S.me,text,date:nowISO()});cons
 
 const NAV=[
   {g:'MAIN',items:[{v:'board',ic:'▦',t:'Board'},{v:'notis',ic:'◔',t:'Notifications'}]},
-  {g:'WORKSPACE',items:[{v:'dash',ic:'▤',t:'Dashboard'},{v:'all',ic:'▢',t:'All Cards'},{v:'cal',ic:'📅',t:'ปฏิทินงาน'}]},
+  {g:'WORKSPACE',items:[{v:'dash',ic:'▤',t:'Dashboard'},{v:'all',ic:'▢',t:'All Cards'},{v:'cal',ic:'📅',t:'ปฏิทินงานล่าม'}]},
   {g:'ADMIN ONLY',admin:true,items:[{v:'users',ic:'☰',t:'User Management'},{v:'audit',ic:'≡',t:'Audit Log'}]}
 ];
 function myNotis(){const u=me();return S.notis.filter(n=>isAdmin(u)||n.to.includes(u.name))}
@@ -752,7 +760,7 @@ function viewCal(){
     const dStr=dObj.toLocaleDateString('en-CA');
     const isToday=dStr===todayStr;
     const cards=calMap[day]||[];
-    const chips=cards.map(c=>`<button class="job-chip" type="button" data-calcard="${esc(c.id)}" title="${esc(c.title)}">${esc(c.title)}</button>`).join('');
+    const chips=cards.map(c=>`<button class="job-chip" type="button" data-calcard="${esc(c.id)}" data-calday="${day}" title="${esc(c.title)}">${esc(c.title)}</button>`).join('');
     cells+=`<div class="cal-cell${isToday?' today':''}">
       <div class="cal-dn">${day}</div>
       <div class="cal-jobs">${chips}</div>
@@ -764,7 +772,7 @@ function viewCal(){
   for(let i=1;i<=trailing;i++){
     cells+=`<div class="cal-cell other-month"><div class="cal-dn">${i}</div></div>`;
   }
-  return `<div class="topbar"><div><h1>ปฏิทินงาน</h1><div class="sub">ตารางงาน Simultaneous Interpretation — แสดงเฉพาะงานที่ล่ามรับงานแล้ว</div></div></div>
+  return `<div class="topbar"><div><h1>ปฏิทินงานล่าม</h1><div class="sub">ตารางงาน Simultaneous Interpretation — แสดงเฉพาะงานที่ล่ามรับงานแล้ว</div></div></div>
     <div class="panel">
       <div class="cal-nav">
         <button class="btn" type="button" id="calPrev">‹ ก่อนหน้า</button>
@@ -1369,36 +1377,53 @@ function bindView(){
     if(ui.calMonth===11){ui.calYear++;ui.calMonth=0;}else ui.calMonth++;
     render();
   };
-  // Job chip click → open card detail directly
-  m.querySelectorAll('[data-calcard]').forEach(chip=>{
+  // Job chip click → open day popup
+  const thMonthsRef=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  m.querySelectorAll('[data-calcard][data-calday]').forEach(chip=>{
     chip.addEventListener('click',e=>{
       e.stopPropagation();
-      openCard(chip.dataset.calcard);
+      const day=parseInt(chip.dataset.calday);
+      const y=ui.calYear==null?new Date().getFullYear():ui.calYear;
+      const mo=ui.calMonth==null?new Date().getMonth():ui.calMonth;
+      // collect all SI cards for this day
+      const dayCards=siCalCards().filter(c=>{
+        if(!c.deadline)return false;
+        const d=new Date(c.deadline);
+        return d.getFullYear()===y&&d.getMonth()===mo&&d.getDate()===day;
+      });
+      const dateLabel=`${day} ${thMonthsRef[mo]} ${y+543}`;
+      openCalPop(dayCards,dateLabel);
     });
   });
   // Cal popup helpers
   function openCalPop(cards,dateLabel){
-    const thMonths=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+    const thMonths=thMonthsRef;
     const back=document.getElementById('calPopBack');
     const dateEl=document.getElementById('calPopDate');
     const bodyEl=document.getElementById('calPopBody');
     if(!back||!bodyEl)return;
     if(dateEl)dateEl.textContent=dateLabel;
-    bodyEl.innerHTML=cards.map(c=>`<div class="cal-job-item" data-calcard="${esc(c.id)}">
-      <div class="cal-job-cid">${esc(c.id)}</div>
-      <div class="cal-job-ttl">${esc(c.title)}</div>
-      <div class="cal-job-people">
-        ${c.assignee?`<span class="cal-job-person">${av(c.assignee)} ${esc(c.assignee)}</span>`:''}
-        ${(c.collaborators||[]).map(n=>`<span class="cal-job-person collab">${av(n)} ${esc(n)}</span>`).join('')}
-      </div>
-      <div class="cal-job-hint">กดเพื่อดูรายละเอียดการ์ด →</div>
-    </div>`).join('');
-    bodyEl.querySelectorAll('[data-calcard]').forEach(item=>{
-      item.addEventListener('click',()=>{
-        back.classList.remove('show');
-        openCard(item.dataset.calcard);
-      });
-    });
+    bodyEl.innerHTML=cards.map(c=>{
+      const collabs=(c.collaborators||[]).filter(Boolean);
+      const dlStr=c.deadline?`<span class="cal-job-dl">📅 ${fmtD(c.deadline)}</span>`:'-';
+      return `<div class="cal-job-item" data-calcard="${esc(c.id)}">
+        <div class="cal-job-cid">${esc(c.id)}</div>
+        <div class="cal-job-ttl">${esc(c.title)}</div>
+        <div class="cal-job-row">
+          <span class="cal-job-lbl">Assignee</span>
+          <div class="cal-job-val">${c.assignee?`<span class="cal-job-person">${av(c.assignee)} ${esc(c.assignee)}</span>`:'<span style="color:var(--muted)">—</span>'}</div>
+        </div>
+        <div class="cal-job-row">
+          <span class="cal-job-lbl">Collaborator</span>
+          <div class="cal-job-val">${collabs.length?collabs.map(n=>`<span class="cal-job-person collab">${av(n)} ${esc(n)}</span>`).join(''):'<span style="color:var(--muted)">—</span>'}</div>
+        </div>
+        <div class="cal-job-row" style="margin-bottom:0">
+          <span class="cal-job-lbl">Deadline</span>
+          <div class="cal-job-val">${dlStr}</div>
+        </div>
+      </div>`;
+    }).join('');
+    // popup items are display-only, no click action
     back.classList.add('show');
   }
   const calPopBack=document.getElementById('calPopBack');
