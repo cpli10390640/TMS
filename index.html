@@ -276,36 +276,36 @@ svg text{fill:var(--muted);font-family:var(--font)}
 .type-tab:last-child{border-right:0}
 .type-tab.on{background:var(--fg);color:#fff}
 .type-tab:hover:not(.on){background:var(--surface-2);color:var(--fg)}
-.panel h3{margin:0 0 14px;font-size:13px;font-weight:700;color:var(--primary);letter-spacing:.09em;text-transform:uppercase}
+.panel h3{margin:0 0 10px;font-size:11px;font-weight:700;color:var(--primary);letter-spacing:.09em;text-transform:uppercase}
 .sat-wrap{max-width:100%}
 .sat-row{display:grid;grid-template-columns:minmax(0,220px) 1fr 48px;gap:0 12px;align-items:center;margin-bottom:9px}
-.sat-label{font-size:14px;line-height:1.35;color:var(--fg);min-width:0;text-align:right}
-.sat-track{height:28px;background:var(--surface-2);border-radius:4px;overflow:hidden;min-width:0}
+.sat-label{font-size:11px;line-height:1.35;color:var(--fg);min-width:0;text-align:right}
+.sat-track{height:20px;background:var(--surface-2);border-radius:4px;overflow:hidden;min-width:0}
 .sat-fill{height:100%;background:var(--amber);border-radius:4px}
-.sat-num{font-size:14px;font-weight:700;color:var(--fg);font-family:var(--mono);text-align:right}
-.sat-axis{margin-top:6px}
-.sat-axis-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-left:calc(220px + 12px);margin-right:calc(48px + 12px)}
+.sat-num{font-size:11px;font-weight:700;color:var(--fg);font-family:var(--mono);text-align:right}
+.sat-axis{margin-top:4px}
+.sat-axis-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--faint);margin-left:calc(220px + 12px);margin-right:calc(48px + 12px)}
 .g2{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin-bottom:12px}
 .g3{display:grid;grid-template-columns:7fr 4fr;gap:12px;margin-bottom:12px}
 @media(max-width:760px){.g2,.g3{grid-template-columns:1fr}.sat-row{grid-template-columns:1fr}.sat-label{text-align:left}.sat-axis-labels{margin:0}}
 .donut-wrap{display:flex;flex-direction:column;align-items:center}
 .donut-ring{width:150px;height:150px;border-radius:50%;position:relative;flex:none;margin:0 auto}
 .donut-hole{position:absolute;width:88px;height:88px;background:var(--surface);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;text-align:center;line-height:1.3}
-.dh-num{font-size:20px;font-weight:700;color:var(--fg)}
-.dh-label{font-size:12px;color:var(--muted)}
+.dh-num{font-size:16px;font-weight:700;color:var(--fg)}
+.dh-label{font-size:10px;color:var(--muted)}
 .donut-legend{margin-top:12px;display:flex;flex-direction:column;gap:7px;width:100%}
-.leg{display:flex;align-items:center;gap:8px;font-size:14px;min-width:0}
+.leg{display:flex;align-items:center;gap:6px;font-size:11px;min-width:0}
 .leg-dot{width:11px;height:11px;border-radius:50%;flex:none}
 .leg-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.leg-pct{font-weight:700;font-size:14px;color:var(--fg);font-family:var(--mono);flex:none}
-.search-row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.s-field{flex:1;min-width:160px;display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.leg-pct{font-weight:700;font-size:11px;color:var(--fg);font-family:var(--mono);flex:none}
+.search-row{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 11px;display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:6px 11px;margin-bottom:11px}
+.s-field{flex:1;min-width:0;display:grid;gap:1px;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.03em;text-transform:uppercase}
 .s-wrap{position:relative}
-.s-wrap svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none}
-.s-field input{width:100%;padding:7px 10px 7px 30px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);font:14px/1.5 var(--font);color:var(--fg)}
+.s-wrap svg{position:absolute;left:7px;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none}
+.s-field input{width:100%;padding:5px 7px 5px 26px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-size:12px;min-width:0;color:var(--fg)}
 .s-field input::placeholder{color:var(--faint)}
 .td-mono{font-family:var(--mono);font-size:13px;color:var(--muted)}
-.score-pill{display:inline-block;padding:1px 8px;border-radius:4px;font-weight:700;font-size:14px;font-family:var(--mono)}
+.score-pill{display:inline-block;padding:1px 6px;border-radius:4px;font-weight:700;font-size:11px;font-family:var(--mono)}
 .s-hi{background:#E8F5E9;color:#2E7D32}
 .s-lo{background:#FFEBEE;color:#C62828}
 .s-mid{background:#FFF3E0;color:#E65100}
@@ -884,7 +884,7 @@ function viewDash(){
   const totTim=timCounts.reduce((s,x)=>s+x.n,0)||1;
   let tc2=0;
   const tGrad=timCounts.map(x=>{const pct=x.n/totTim*100;const s=`${x.c} ${tc2.toFixed(2)}% ${(tc2+pct).toFixed(2)}%`;tc2+=pct;return s;}).join(',');
-  const onTimeDonut=`<div class="donut-wrap"><div class="donut-ring" style="background:conic-gradient(from 270deg,${tGrad||'var(--line) 0% 100%'})"><div class="donut-hole"><span class="dh-num">${doneTab.length}</span><span class="dh-label">งาน Done</span></div></div><div class="donut-legend">${timCounts.map(x=>`<div class="leg"><span class="leg-dot" style="background:${x.c}"></span><span class="leg-name">${esc(x.t)}</span><span class="leg-pct">${(x.n/totTim*100).toFixed(1)}%</span></div>`).join('')}</div><div style="margin-top:10px;width:100%;background:var(--surface-2);border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.7">${timCounts.map(x=>`<div><span style="font-weight:700;color:var(--fg)">${x.n}</span> <span style="color:var(--muted)">— ${esc(x.t)}</span></div>`).join('')}</div></div>`;
+  const onTimeDonut=`<div class="donut-wrap"><div class="donut-ring" style="background:conic-gradient(from 270deg,${tGrad||'var(--line) 0% 100%'})"><div class="donut-hole"><span class="dh-num">${doneTab.length}</span><span class="dh-label">งาน Done</span></div></div><div class="donut-legend">${timCounts.map(x=>`<div class="leg"><span class="leg-dot" style="background:${x.c}"></span><span class="leg-name">${esc(x.t)}</span><span class="leg-pct">${(x.n/totTim*100).toFixed(1)}%</span></div>`).join('')}</div><div style="margin-top:10px;width:100%;background:var(--surface-2);border-radius:8px;padding:7px 10px;font-size:11px;line-height:1.6">${timCounts.map(x=>`<div><span style="font-weight:700;color:var(--fg)">${x.n}</span> <span style="color:var(--muted)">— ${esc(x.t)}</span></div>`).join('')}</div></div>`;
 
   // Detail table: per criterion rows, filtered by dk/dn/de
   const dk=(f.dk||'').toLowerCase();const dn=(f.dn||'').toLowerCase();const de=(f.de||'').toLowerCase();
