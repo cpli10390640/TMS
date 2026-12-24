@@ -724,7 +724,7 @@ function cardFace(c,u){
   </button>`;
 }
 function siCalCards(){
-  return S.cards.filter(c=>c.deadline&&c.status!=='Cancel');
+  return S.cards.filter(c=>c.type==='Simultaneous Interpreter'&&c.deadline&&c.status!=='Cancel');
 }
 function viewCal(){
   if(ui.calYear==null){const n=new Date();ui.calYear=n.getFullYear();ui.calMonth=n.getMonth();}
