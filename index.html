@@ -332,6 +332,39 @@ svg text{fill:var(--muted);font-family:var(--font)}
   .err{grid-column:1}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ── CALENDAR ── */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-title{font-size:18px;font-weight:700;text-align:center;flex:1}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.cal-dow{padding:6px 4px;font-size:12px;font-weight:600;color:var(--muted);text-align:center;background:var(--surface-2);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cal-cell{height:130px;padding:8px 10px;overflow:hidden;border-right:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;vertical-align:top}
+.cal-cell.other-month{background:var(--surface-2);opacity:.55}
+.cal-dn{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%}
+.cal-cell.today .cal-dn{background:var(--primary);color:#fff}
+.cal-jobs{display:flex;flex-direction:column;gap:3px;overflow:hidden;max-height:98px}
+.job-chip{display:block;width:100%;background:color-mix(in srgb,var(--teal) 25%,transparent);color:var(--l-done-fg);border:none;border-radius:4px;padding:2px 7px;font:600 11px/1.5 var(--font);text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .1s}
+.job-chip:hover{background:var(--teal);color:#fff}
+.cal-legend{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);margin-top:10px}
+.cal-legend .leg-dot{width:10px;height:10px;border-radius:2px;background:color-mix(in srgb,var(--teal) 25%,transparent);border:1px solid var(--teal);flex:none}
+/* Cal day popup */
+.cal-pop-back{position:fixed;inset:0;background:rgba(10,18,36,.5);backdrop-filter:blur(2px);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .18s}
+.cal-pop-back.show{opacity:1;pointer-events:auto}
+.cal-pop{background:var(--surface);border-radius:16px;width:min(480px,100%);max-height:80vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.28);transform:scale(.95) translateY(8px);transition:transform .18s}
+.cal-pop-back.show .cal-pop{transform:scale(1) translateY(0)}
+.cal-pop-head{background:var(--teal);color:#fff;padding:16px 20px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+.cal-pop-head h3{margin:0;font-size:17px}
+.cal-pop-head small{font-size:13px;opacity:.9;display:block;margin-top:2px}
+.cal-pop-body{padding:16px 20px 20px;overflow-y:auto}
+.cal-job-item{background:var(--surface-2);border-radius:10px;padding:12px 14px;margin-bottom:10px;cursor:pointer;border:1.5px solid var(--line);transition:border-color .12s}
+.cal-job-item:hover{border-color:var(--teal)}
+.cal-job-item:last-child{margin-bottom:0}
+.cal-job-cid{font-size:12px;color:var(--faint);font-family:var(--mono);margin-bottom:3px}
+.cal-job-ttl{font-weight:600;font-size:15px;color:var(--fg);margin-bottom:8px}
+.cal-job-people{display:flex;flex-wrap:wrap;gap:6px}
+.cal-job-person{display:inline-flex;align-items:center;gap:5px;background:var(--primary-soft);border-radius:6px;padding:3px 8px;font-size:13px;color:var(--primary)}
+.cal-job-person.collab{background:color-mix(in srgb,var(--teal) 15%,transparent);color:var(--teal)}
+.cal-job-hint{font-size:12px;color:var(--faint);margin-top:6px}
+
 </style>
 </head>
 <body>
@@ -603,7 +636,7 @@ function addComment(c,text){c.comments.push({user:S.me,text,date:nowISO()});cons
 
 const NAV=[
   {g:'MAIN',items:[{v:'board',ic:'▦',t:'Board'},{v:'notis',ic:'◔',t:'Notifications'}]},
-  {g:'WORKSPACE',items:[{v:'dash',ic:'▤',t:'Dashboard'},{v:'all',ic:'▢',t:'All Cards'}]},
+  {g:'WORKSPACE',items:[{v:'dash',ic:'▤',t:'Dashboard'},{v:'all',ic:'▢',t:'All Cards'},{v:'cal',ic:'📅',t:'ปฏิทินงาน'}]},
   {g:'ADMIN ONLY',admin:true,items:[{v:'users',ic:'☰',t:'User Management'},{v:'audit',ic:'≡',t:'Audit Log'}]}
 ];
 function myNotis(){const u=me();return S.notis.filter(n=>isAdmin(u)||n.to.includes(u.name))}
@@ -618,7 +651,7 @@ function renderNav(){
   $('#meRow').innerHTML=`${av(u.name,'lg')}<div><b>${esc(u.name)}</b><small>${esc(roleLabel(u))}</small></div>`;
   $('#persona').innerHTML=S.users.filter(x=>x.active).map(x=>`<option value="${esc(x.name)}" ${x.name===S.me?'selected':''}>${esc(x.name)} — ${esc(roleLabel(x))}</option>`).join('');
 }
-function render(){renderNav();const v={board:viewBoard,notis:viewNotis,dash:viewDash,all:viewAll,users:viewUsers,audit:viewAudit}[ui.view]||viewBoard;const _bs=$('#main .board-scroll');const _sv=_bs?_bs.scrollLeft:0;const _sy=window.scrollY;$('#main').innerHTML=v();bindView();if(_sv){const _nb=$('#main .board-scroll');if(_nb)_nb.scrollLeft=_sv;}if(_sy)requestAnimationFrame(()=>window.scrollTo(0,_sy));}
+function render(){renderNav();const v={board:viewBoard,notis:viewNotis,dash:viewDash,all:viewAll,users:viewUsers,audit:viewAudit,cal:viewCal}[ui.view]||viewBoard;const _bs=$('#main .board-scroll');const _sv=_bs?_bs.scrollLeft:0;const _sy=window.scrollY;$('#main').innerHTML=v();bindView();if(_sv){const _nb=$('#main .board-scroll');if(_nb)_nb.scrollLeft=_sv;}if(_sy)requestAnimationFrame(()=>window.scrollTo(0,_sy));}
 
 function dlRange(f){
   const t=new Date();t.setHours(0,0,0,0);
@@ -682,6 +715,77 @@ function cardFace(c,u){
     <span class="foot"><span class="avs">${[c.assignee,...c.collaborators].filter(Boolean).map(n=>av(n)).join('')||'<span class="hint">ยังไม่มีผู้รับงาน</span>'}</span><span class="${late?'late':''}">${c.lane==='done'?'เสร็จ '+fmtD(c.doneAt):(c.deadline?(late?'เลยกำหนด ':'')+fmtD(c.deadline):'')}</span></span>
   </button>`;
 }
+function siCalCards(){
+  return S.cards.filter(c=>c.type==='Simultaneous Interpreter'&&['en','cn','other'].includes(c.lane)&&c.deadline);
+}
+function viewCal(){
+  if(ui.calYear==null){const n=new Date();ui.calYear=n.getFullYear();ui.calMonth=n.getMonth();}
+  const y=ui.calYear,m=ui.calMonth;
+  const now=new Date();
+  const todayStr=now.toLocaleDateString('en-CA');
+  const thMonths=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  const dowLabels=['อา','จ','อ','พ','พฤ','ศ','ส'];
+  // Build map date → cards
+  const calMap={};
+  siCalCards().forEach(c=>{
+    const d=new Date(c.deadline);
+    if(d.getFullYear()===y&&d.getMonth()===m){
+      const k=d.getDate();
+      (calMap[k]=calMap[k]||[]).push(c);
+    }
+  });
+  const firstDay=new Date(y,m,1);
+  const lastDay=new Date(y,m+1,0);
+  const startDow=firstDay.getDay();
+  const totalDays=lastDay.getDate();
+  // DOW header row
+  const dowRow=dowLabels.map(d=>`<div class="cal-dow">${esc(d)}</div>`).join('');
+  let cells='';
+  // Leading empty cells (prev month)
+  for(let i=0;i<startDow;i++){
+    const pd=new Date(y,m,i-startDow+1);
+    cells+=`<div class="cal-cell other-month"><div class="cal-dn">${pd.getDate()}</div></div>`;
+  }
+  // Current month days
+  for(let day=1;day<=totalDays;day++){
+    const dObj=new Date(y,m,day);
+    const dStr=dObj.toLocaleDateString('en-CA');
+    const isToday=dStr===todayStr;
+    const cards=calMap[day]||[];
+    const chips=cards.map(c=>`<button class="job-chip" type="button" data-calcard="${esc(c.id)}" title="${esc(c.title)}">${esc(c.title)}</button>`).join('');
+    cells+=`<div class="cal-cell${isToday?' today':''}">
+      <div class="cal-dn">${day}</div>
+      <div class="cal-jobs">${chips}</div>
+    </div>`;
+  }
+  // Trailing empty cells
+  const totalCells=startDow+totalDays;
+  const trailing=(7-totalCells%7)%7;
+  for(let i=1;i<=trailing;i++){
+    cells+=`<div class="cal-cell other-month"><div class="cal-dn">${i}</div></div>`;
+  }
+  return `<div class="topbar"><div><h1>ปฏิทินงาน</h1><div class="sub">ตารางงาน Simultaneous Interpretation — แสดงเฉพาะงานที่ล่ามรับงานแล้ว</div></div></div>
+    <div class="panel">
+      <div class="cal-nav">
+        <button class="btn" type="button" id="calPrev">‹ ก่อนหน้า</button>
+        <span class="cal-title">${esc(thMonths[m])} ${y+543}</span>
+        <button class="btn" type="button" id="calNext">ถัดไป ›</button>
+      </div>
+      <div class="cal-grid">${dowRow}${cells}</div>
+      <div class="cal-legend"><span class="leg-dot"></span><span>งาน Simultaneous Interpretation</span></div>
+    </div>
+    <div class="cal-pop-back" id="calPopBack">
+      <div class="cal-pop" role="dialog" aria-modal="true">
+        <div class="cal-pop-head">
+          <div><h3 id="calPopTitle">งาน Simultaneous Interpretation</h3><small id="calPopDate"></small></div>
+          <button class="m-x" type="button" id="calPopClose">×</button>
+        </div>
+        <div class="cal-pop-body" id="calPopBody"></div>
+      </div>
+    </div>`;
+}
+
+
 function viewBoard(){
   const u=me();const list=filterCards(boardCards(),ui.f);
   const lanes=LANES.map(l=>{const cs=list.filter(c=>c.lane===l.id);return `<section class="lane" data-lane="${l.id}" aria-label="${l.name}">
@@ -1252,6 +1356,57 @@ function bindView(){
       const c=cardBy(dragId);m.querySelectorAll('.lane').forEach(l=>{if(l.dataset.lane!==c.lane)l.classList.add(canMove(me(),c,l.dataset.lane).ok?'drop-ok':'drop-no')})});
     el.addEventListener('dragend',()=>{el.classList.remove('dragging');m.querySelectorAll('.lane').forEach(l=>l.classList.remove('drop-ok','drop-no'))});
   });
+  // ── Calendar bindings ──
+  const calPrev=document.getElementById('calPrev');
+  const calNext=document.getElementById('calNext');
+  if(calPrev)calPrev.onclick=()=>{
+    if(ui.calYear==null){const n=new Date();ui.calYear=n.getFullYear();ui.calMonth=n.getMonth();}
+    if(ui.calMonth===0){ui.calYear--;ui.calMonth=11;}else ui.calMonth--;
+    render();
+  };
+  if(calNext)calNext.onclick=()=>{
+    if(ui.calYear==null){const n=new Date();ui.calYear=n.getFullYear();ui.calMonth=n.getMonth();}
+    if(ui.calMonth===11){ui.calYear++;ui.calMonth=0;}else ui.calMonth++;
+    render();
+  };
+  // Job chip click → open card detail directly
+  m.querySelectorAll('[data-calcard]').forEach(chip=>{
+    chip.addEventListener('click',e=>{
+      e.stopPropagation();
+      openCard(chip.dataset.calcard);
+    });
+  });
+  // Cal popup helpers
+  function openCalPop(cards,dateLabel){
+    const thMonths=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+    const back=document.getElementById('calPopBack');
+    const dateEl=document.getElementById('calPopDate');
+    const bodyEl=document.getElementById('calPopBody');
+    if(!back||!bodyEl)return;
+    if(dateEl)dateEl.textContent=dateLabel;
+    bodyEl.innerHTML=cards.map(c=>`<div class="cal-job-item" data-calcard="${esc(c.id)}">
+      <div class="cal-job-cid">${esc(c.id)}</div>
+      <div class="cal-job-ttl">${esc(c.title)}</div>
+      <div class="cal-job-people">
+        ${c.assignee?`<span class="cal-job-person">${av(c.assignee)} ${esc(c.assignee)}</span>`:''}
+        ${(c.collaborators||[]).map(n=>`<span class="cal-job-person collab">${av(n)} ${esc(n)}</span>`).join('')}
+      </div>
+      <div class="cal-job-hint">กดเพื่อดูรายละเอียดการ์ด →</div>
+    </div>`).join('');
+    bodyEl.querySelectorAll('[data-calcard]').forEach(item=>{
+      item.addEventListener('click',()=>{
+        back.classList.remove('show');
+        openCard(item.dataset.calcard);
+      });
+    });
+    back.classList.add('show');
+  }
+  const calPopBack=document.getElementById('calPopBack');
+  const calPopClose=document.getElementById('calPopClose');
+  if(calPopClose)calPopClose.onclick=()=>{if(calPopBack)calPopBack.classList.remove('show')};
+  if(calPopBack)calPopBack.onclick=e=>{if(e.target===calPopBack)calPopBack.classList.remove('show')};
+  if(!document.__calEscAttached){document.__calEscAttached=true;document.addEventListener('keydown',e=>{const b=document.getElementById('calPopBack');if(e.key==='Escape'&&b&&b.classList.contains('show'))b.classList.remove('show')});}
+
   m.querySelectorAll('.lane').forEach(l=>{
     l.addEventListener('dragover',e=>{if(dragId)e.preventDefault()});
     l.addEventListener('drop',e=>{e.preventDefault();const c=cardBy(dragId);dragId=null;if(c&&c.lane!==l.dataset.lane){moveCard(c,l.dataset.lane)}render()});
