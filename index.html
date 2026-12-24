@@ -724,7 +724,7 @@ function cardFace(c,u){
   </button>`;
 }
 function siCalCards(){
-  return S.cards.filter(c=>c.type==='Simultaneous Interpreter'&&c.deadline&&c.status!=='Cancel');
+  return S.cards.filter(c=>c.type==='Simultaneous Interpreter'&&['en','cn','other'].includes(c.lane)&&c.deadline);
 }
 function viewCal(){
   if(ui.calYear==null){const n=new Date();ui.calYear=n.getFullYear();ui.calMonth=n.getMonth();}
@@ -772,7 +772,7 @@ function viewCal(){
   for(let i=1;i<=trailing;i++){
     cells+=`<div class="cal-cell other-month"><div class="cal-dn">${i}</div></div>`;
   }
-  return `<div class="topbar"><div><h1>ปฏิทินงานล่าม</h1><div class="sub">ตารางงาน Simultaneous Interpretation — แสดงตาม Deadline</div></div></div>
+  return `<div class="topbar"><div><h1>ปฏิทินงานล่าม</h1><div class="sub">ตารางงาน Simultaneous Interpretation — แสดงเฉพาะงานที่ล่ามรับงานแล้ว</div></div></div>
     <div class="panel">
       <div class="cal-nav">
         <button class="btn" type="button" id="calPrev">‹ ก่อนหน้า</button>
@@ -780,12 +780,12 @@ function viewCal(){
         <button class="btn" type="button" id="calNext">ถัดไป ›</button>
       </div>
       <div class="cal-grid">${dowRow}${cells}</div>
-      <div class="cal-legend"><span class="leg-dot"></span><span>งาน Type: Simultaneous Interpreter</span></div>
+      <div class="cal-legend"><span class="leg-dot"></span><span>งาน Simultaneous Interpretation</span></div>
     </div>
     <div class="cal-pop-back" id="calPopBack">
       <div class="cal-pop" role="dialog" aria-modal="true">
         <div class="cal-pop-head">
-          <div><h3 id="calPopTitle">งานในวันนี้</h3><small id="calPopDate"></small></div>
+          <div><h3 id="calPopTitle">งาน Simultaneous Interpretation</h3><small id="calPopDate"></small></div>
           <button class="m-x" type="button" id="calPopClose">×</button>
         </div>
         <div class="cal-pop-body" id="calPopBody"></div>
@@ -1385,7 +1385,7 @@ function bindView(){
       const day=parseInt(chip.dataset.calday);
       const y=ui.calYear==null?new Date().getFullYear():ui.calYear;
       const mo=ui.calMonth==null?new Date().getMonth():ui.calMonth;
-      // collect all cards for this day
+      // collect all SI cards for this day
       const dayCards=siCalCards().filter(c=>{
         if(!c.deadline)return false;
         const d=new Date(c.deadline);
@@ -1409,10 +1409,6 @@ function bindView(){
       return `<div class="cal-job-item" data-calcard="${esc(c.id)}">
         <div class="cal-job-cid">${esc(c.id)}</div>
         <div class="cal-job-ttl">${esc(c.title)}</div>
-        <div class="cal-job-row">
-          <span class="cal-job-lbl">Type</span>
-          <div class="cal-job-val"><span style="font-size:12px;background:color-mix(in srgb,var(--primary) 15%,transparent);color:var(--primary);border-radius:5px;padding:2px 8px;font-weight:600">${esc(c.type||'—')}</span></div>
-        </div>
         <div class="cal-job-row">
           <span class="cal-job-lbl">Assignee</span>
           <div class="cal-job-val">${c.assignee?`<span class="cal-job-person">${av(c.assignee)} ${esc(c.assignee)}</span>`:'<span style="color:var(--muted)">—</span>'}</div>
