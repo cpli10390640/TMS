@@ -344,7 +344,7 @@ svg text{fill:var(--muted);font-family:var(--font)}
 .cal-jobs{display:flex;flex-direction:column;gap:2px;overflow:hidden;max-height:78px}
 .job-chip{display:block;width:100%;background:color-mix(in srgb,var(--teal) 25%,transparent);color:var(--l-done-fg);border:none;border-radius:4px;padding:2px 7px;font:600 11px/1.5 var(--font);text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .1s}
 .job-chip:hover{background:var(--teal);color:#fff}
-.cal-legend{display:flex;gap:8px;align-items:center;font-size:10px;color:var(--muted);margin-top:8px}
+.cal-legend{display:flex;gap:8px;align-items:center;font-size:10px;color:var(--muted);margin-bottom:8px}
 .cal-legend .leg-dot{width:8px;height:8px;border-radius:2px;background:color-mix(in srgb,var(--teal) 25%,transparent);border:1px solid var(--teal);flex:none}
 /* Cal day popup */
 .cal-pop-back{position:fixed;inset:0;background:rgba(10,18,36,.5);backdrop-filter:blur(2px);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .18s}
@@ -779,8 +779,8 @@ function viewCal(){
         <span class="cal-title">${esc(thMonths[m])} ${y+543}</span>
         <button class="btn" type="button" id="calNext">ถัดไป ›</button>
       </div>
-      <div class="cal-grid">${dowRow}${cells}</div>
       <div class="cal-legend"><span class="leg-dot"></span><span>งาน Type: Simultaneous Interpreter</span></div>
+      <div class="cal-grid">${dowRow}${cells}</div>
     </div>
     <div class="cal-pop-back" id="calPopBack">
       <div class="cal-pop" role="dialog" aria-modal="true">
